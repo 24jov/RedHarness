@@ -4,7 +4,7 @@
 
 RedHarness is a fork of [OpenHack](https://github.com/openhackai/OpenHack) (AGPL-3.0-only), focused on deeper, evidence-first pentesting. Scans, findings, notes and configuration stay on your machine in `~/.redharness`; the AI provider you choose processes the source excerpts or requests each review needs.
 
-> **Status:** v0.1.0 is the rebranded OpenHack v2.1.1 codebase with its own identity, release signing key and updater target. The deeper-pentest features in the [Roadmap](#roadmap) are what comes next.
+> **Status:** v0.3.0 is the rebranded OpenHack v2.1.1 codebase with its own identity, release signing key and updater target. The deeper-pentest features in the [Roadmap](#roadmap) are what comes next.
 
 ## Why a fork?
 
@@ -183,7 +183,7 @@ PYTHONPATH=src .venv/bin/python -m pytest
 
 ## Roadmap
 
-**v0.1 — Launch-ready**
+**v0.3.0 — Launch-ready**
 - [x] Rebrand, own workspace/CLI/identity, own release key, telemetry opt-in, Pro upsell removed
 - [ ] Publish first signed release + install script + release workflow
 - [ ] Pentests on Anthropic, Codex/Claude Code logins and AWS Bedrock (today: OpenAI-compatible APIs only)

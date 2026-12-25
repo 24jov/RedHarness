@@ -27,7 +27,7 @@ the key in `RELEASE_KEYS` (`src/core/updates.ts`), served from `24jov/RedHarness
 3. Tag and push:
 
    ```sh
-   git tag v0.1.0
+   git tag v0.3.0
    git push origin main --tags
    ```
 

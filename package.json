@@ -1,6 +1,6 @@
 {
   "name": "@redharness/local",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "license": "AGPL-3.0-only",
   "description": "Local AI security scanner with deeper, proof-driven pentests",
   "type": "module",
@@ -44,7 +44,7 @@
     "lowlight": "^3.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-markdown": "^10.1.0",
+    "react-markdown": "^10.3.0",
     "remark-gfm": "4.0.1",
     "zod": "^4.6.7"
   },
