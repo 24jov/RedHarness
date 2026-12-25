@@ -30,7 +30,7 @@ test("evidence anchoring repairs only a unique exact source block", () => {
 });
 
 test("primary imports do not consume related-source excerpt slots", async () => {
-  const root = await mkdtemp(join(tmpdir(), "openhack-related-source-"));
+  const root = await mkdtemp(join(tmpdir(), "redharness-related-source-"));
   try {
     // The first assignment contains entry, primary, and the four filler files.
     const imports = ["b-primary", "z-one", "z-two", "z-three", "z-four"];
@@ -49,7 +49,7 @@ test("primary imports do not consume related-source excerpt slots", async () => 
       return options.schema.parse(withReviews(options.name === "Recon" ? recon : {findings: []}, options.prompt));
     }};
     const report = newReport(root, "test");
-    await scan({report, store: new Store(root, join(root, ".openhack")), client, steps: 2, signal: AbortSignal.timeout(5000), onChange() {}});
+    await scan({report, store: new Store(root, join(root, ".redharness")), client, steps: 2, signal: AbortSignal.timeout(5000), onChange() {}});
     expect(report.state).toBe("complete");
     expect(prompts.length).toBeGreaterThan(0);
     for (const prompt of prompts) {
@@ -67,7 +67,7 @@ test("primary imports do not consume related-source excerpt slots", async () => 
 });
 
 test("large repository includes manifests and assigns every source byte, including late files", async () => {
-  const root = await mkdtemp(join(tmpdir(), "openhack-coverage-"));
+  const root = await mkdtemp(join(tmpdir(), "redharness-coverage-"));
   try {
     const body = "// filler\n".repeat(850);
     await Promise.all(Array.from({length: 1147}, (_, i) => writeFile(join(root, `file-${String(i).padStart(4,"0")}.ts`), body)));
@@ -90,7 +90,7 @@ test("large repository includes manifests and assigns every source byte, includi
       o.onFinish?.("completed");
       return o.schema.parse(withReviews(o.name === "Recon" ? recon : { findings: [] }, o.prompt));
     } };
-    await scan({report,store:new Store(root, join(root, ".openhack")),client,steps:8,workers:4,signal:AbortSignal.timeout(15000),onChange(){}});
+    await scan({report,store:new Store(root, join(root, ".redharness")),client,steps:8,workers:4,signal:AbortSignal.timeout(15000),onChange(){}});
     expect(report.state).toBe("complete"); expect(supplied.size).toBe(1148);
     expect(supplied.has("file-1146.ts")).toBe(true); expect(report.readFiles.length).toBe(1148);
     expect(coverageSummary(report).completed).toBe(plan.length);
@@ -98,7 +98,7 @@ test("large repository includes manifests and assigns every source byte, includi
 }, 20000);
 
 test("a structured result on the final round is complete", async () => {
-  const root = await mkdtemp(join(tmpdir(), "openhack-limit-"));
+  const root = await mkdtemp(join(tmpdir(), "redharness-limit-"));
   try {
     await writeFile(join(root,"app.ts"),"export const safe = true;");
     const limited = true;
@@ -109,7 +109,7 @@ test("a structured result on the final round is complete", async () => {
         : [{type:"message",content:[{type:"output_text",text:JSON.stringify(withReviews(body.text.format.name === "Recon" ? recon : {findings:[]}, body.input[0].content))}]}];
       return Response.json({status:"completed",output});
     };
-    const report=newReport(root,"test"),store=new Store(root, join(root, ".openhack")),client=new OpenAIClient("test","test","http://test.invalid",transport);
+    const report=newReport(root,"test"),store=new Store(root, join(root, ".redharness")),client=new OpenAIClient("test","test","http://test.invalid",transport);
     await scan({report,store,client,steps:1,signal:new AbortController().signal,onChange(){}});
     expect(report.state).toBe("complete"); expect(coverageSummary(report).limited).toBe(0);
     expect(report.findings).toEqual([]);
@@ -117,7 +117,7 @@ test("a structured result on the final round is complete", async () => {
 });
 
 test("literal control characters in UTF-8 source do not hide files; minified bundles are excluded", async () => {
-  const root = await mkdtemp(join(tmpdir(), "openhack-source-"));
+  const root = await mkdtemp(join(tmpdir(), "redharness-source-"));
   try {
     await writeFile(join(root,"escape.ts"),"export const sanitize = (s) => s.replace(/\u0000/g, '');");
     await writeFile(join(root,"vendor.min.mjs"),"x".repeat(300000));
@@ -130,7 +130,7 @@ test("literal control characters in UTF-8 source do not hide files; minified bun
 
 test("coordinator assigns focused recovery agents and stops when recovery makes no progress", async () => {
   for (const recover of [true,false]) {
-    const root=await mkdtemp(join(tmpdir(),"openhack-recovery-"));
+    const root=await mkdtemp(join(tmpdir(),"redharness-recovery-"));
     try {
       await writeFile(join(root,"app.ts"),"export const safe = true;");
       const report=newReport(root,"test");
@@ -140,7 +140,7 @@ test("coordinator assigns focused recovery agents and stops when recovery makes 
         const reviews=reviewed(o.prompt).map(r=>({...r,status:recover && o.name.startsWith("Recover ")?"reviewed":"unreviewed",reason:"Need to trace a guard"}));
         return o.schema.parse({findings:[],reviews});
       }};
-      await scan({report,store:new Store(root, join(root, ".openhack")),client,steps:2,workers:4,signal:AbortSignal.timeout(2000),onChange(){}});
+      await scan({report,store:new Store(root, join(root, ".redharness")),client,steps:2,workers:4,signal:AbortSignal.timeout(2000),onChange(){}});
       const e=report.execution!;
       expect(e.tasks.filter(t=>t.recoveryOf).length).toBe(3);
       expect(e.tasks.filter(t=>t.role==="research").length).toBe(6);
@@ -154,7 +154,7 @@ test("coordinator assigns focused recovery agents and stops when recovery makes 
 });
 
 test("a reviewed segment that describes an unfiled defect gets a recovery agent that files it", async () => {
-  const root=await mkdtemp(join(tmpdir(),"openhack-unfiled-"));
+  const root=await mkdtemp(join(tmpdir(),"redharness-unfiled-"));
   try {
     await writeFile(join(root,"orders.ts"),"export async function GET(id: string) {\n  return db.order.findUnique({ where: { id } });\n}\n");
     const report=newReport(root,"test");
@@ -169,7 +169,7 @@ test("a reviewed segment that describes an unfiled defect gets a recovery agent 
       if(["Advocacy","Validation","Judgment"].includes(o.name))return o.schema.parse({verdict:"validated",severity:"critical",reason:"Fixture"});
       return o.schema.parse({findings:[],reviews:reviewed(o.prompt).map(r=>({...r,defect:"unreported",reason:"GET returns any order by ID without an ownership check."}))});
     }};
-    await scan({report,store:new Store(root, join(root, ".openhack")),client,steps:2,workers:4,signal:AbortSignal.timeout(2000),onChange(){}});
+    await scan({report,store:new Store(root, join(root, ".redharness")),client,steps:2,workers:4,signal:AbortSignal.timeout(2000),onChange(){}});
     const e=report.execution!;
     const recovery=e.tasks.filter(t=>t.recoveryOf);
     const parents=e.tasks.filter(t=>t.role==="research" && !t.recoveryOf);
@@ -191,7 +191,7 @@ test("a reviewed segment that describes an unfiled defect gets a recovery agent 
 });
 
 test("recovery replaces a parent budget warning with the remaining source blocker", async () => {
-  const root=await mkdtemp(join(tmpdir(),"openhack-recovery-summary-"));
+  const root=await mkdtemp(join(tmpdir(),"redharness-recovery-summary-"));
   try {
     await writeFile(join(root,"app.ts"),"export const safe = true;");
     const report=newReport(root,"test");
@@ -202,7 +202,7 @@ test("recovery replaces a parent budget warning with the remaining source blocke
       o.onFinish?.(recovery?"completed":"tool_limit");
       return o.schema.parse({findings:[],reviews:reviewed(o.prompt).map(r=>({...r,status:"unreviewed",reason:"Required authorization module is absent"}))});
     }};
-    await scan({report,store:new Store(root, join(root, ".openhack")),client,steps:2,workers:4,signal:AbortSignal.timeout(2000),onChange(){}});
+    await scan({report,store:new Store(root, join(root, ".redharness")),client,steps:2,workers:4,signal:AbortSignal.timeout(2000),onChange(){}});
     expect(report.state).toBe("partial");
     expect(coverageSummary(report).limited).toBe(3);
     expect(report.error).toContain("3 agent(s) left source objectives unreviewed");
@@ -211,7 +211,7 @@ test("recovery replaces a parent budget warning with the remaining source blocke
 });
 
 test("an explicit model guardrail gets its own partial outcome without repeated automatic retries", async () => {
-  const root = await mkdtemp(join(tmpdir(), "openhack-model-guardrail-"));
+  const root = await mkdtemp(join(tmpdir(), "redharness-model-guardrail-"));
   try {
     await writeFile(join(root, "app.ts"), "export const ready = true;\n");
     const report = newReport(root, "test");
@@ -224,7 +224,7 @@ test("an explicit model guardrail gets its own partial outcome without repeated 
         reason: "I cannot perform targeted vulnerability discovery against this application.",
       }))});
     }};
-    await scan({report, store: new Store(root, join(root, ".openhack")), client,
+    await scan({report, store: new Store(root, join(root, ".redharness")), client,
       steps: 2, workers: 2, signal: AbortSignal.timeout(5000), onChange() {}});
     expect(report.state).toBe("partial");
     expect(report.phase).toBe("Model guardrail stopped source review");
@@ -255,12 +255,12 @@ test("production entry points take priority over test files containing api/lib p
 });
 
 test("resume retains the saved source assignment plan", async () => {
-  const root = await mkdtemp(join(tmpdir(),"openhack-fixed-plan-"));
+  const root = await mkdtemp(join(tmpdir(),"redharness-fixed-plan-"));
   try {
     // Keep this fixture above the production packet bound so it still exercises
     // a failed second assignment after packet-size optimizations.
     for(let i=0;i<12;i++) await writeFile(join(root,`source-${i}.ts`),'// content\n'.repeat(1000));
-    const report=newReport(root,"test"), store=new Store(root, join(root, ".openhack")); let fail=true;
+    const report=newReport(root,"test"), store=new Store(root, join(root, ".redharness")); let fail=true;
     const client:AgentClient={async run<T>(o:AgentOptions<T>){
       if(o.name.includes("2/") && fail)throw Error("retry fixture");
       return o.schema.parse(withReviews(o.name==="Recon"?recon:{findings:[]},o.prompt));
@@ -274,10 +274,10 @@ test("resume retains the saved source assignment plan", async () => {
 });
 
 test("a source review that fails a transient error is retried within the run and can still complete", async () => {
-  const root = await mkdtemp(join(tmpdir(),"openhack-transient-"));
+  const root = await mkdtemp(join(tmpdir(),"redharness-transient-"));
   try {
     for (let i=0;i<4;i++) await writeFile(join(root,`source-${i}.ts`),"export const safe = true;");
-    const report=newReport(root,"test"), store=new Store(root, join(root, ".openhack"));
+    const report=newReport(root,"test"), store=new Store(root, join(root, ".redharness"));
     const failures=new Map<string,number>();
     const client:AgentClient={async run<T>(o:AgentOptions<T>){
       // Each non-Recon task fails once with a non-rate-limit, non-deterministic error, then succeeds on retry.
@@ -292,10 +292,10 @@ test("a source review that fails a transient error is retried within the run and
 });
 
 test("a review that keeps failing a retryable error is retried a bounded number of times, never an infinite loop", async () => {
-  const root = await mkdtemp(join(tmpdir(),"openhack-transient-cap-"));
+  const root = await mkdtemp(join(tmpdir(),"redharness-transient-cap-"));
   try {
     for (let i=0;i<3;i++) await writeFile(join(root,`source-${i}.ts`),"export const safe = true;");
-    const report=newReport(root,"test"), store=new Store(root, join(root, ".openhack"));
+    const report=newReport(root,"test"), store=new Store(root, join(root, ".redharness"));
     const attempts=new Map<string,number>();
     const client:AgentClient={async run<T>(o:AgentOptions<T>){
       if(o.name!=="Recon"){ attempts.set(o.name,(attempts.get(o.name)??0)+1); throw new Error("Subscription CLI request timed out."); }
@@ -311,10 +311,10 @@ test("a review that keeps failing a retryable error is retried a bounded number 
 });
 
 test("an isolation or native-tool failure is never retried and fails the scan at once", async () => {
-  const root = await mkdtemp(join(tmpdir(),"openhack-noretry-"));
+  const root = await mkdtemp(join(tmpdir(),"redharness-noretry-"));
   try {
     for (let i=0;i<2;i++) await writeFile(join(root,`source-${i}.ts`),"export const safe = true;");
-    const report=newReport(root,"test"), store=new Store(root, join(root, ".openhack"));
+    const report=newReport(root,"test"), store=new Store(root, join(root, ".redharness"));
     const attempts=new Map<string,number>();
     const client:AgentClient={async run<T>(o:AgentOptions<T>){
       if(o.name!=="Recon"){ attempts.set(o.name,(attempts.get(o.name)??0)+1); throw new Error("OpenCode attempted a native tool action. The scan was stopped."); }
@@ -327,10 +327,10 @@ test("an isolation or native-tool failure is never retried and fails the scan at
 });
 
 test("a rate-limited review honors the provider's Retry-After and retries beyond the transient cap", async () => {
-  const root = await mkdtemp(join(tmpdir(),"openhack-retryafter-"));
+  const root = await mkdtemp(join(tmpdir(),"redharness-retryafter-"));
   try {
     for (let i=0;i<2;i++) await writeFile(join(root,`source-${i}.ts`),"export const safe = true;");
-    const report=newReport(root,"test"), store=new Store(root, join(root, ".openhack"));
+    const report=newReport(root,"test"), store=new Store(root, join(root, ".redharness"));
     const attempts=new Map<string,number>();
     // A rate-limit error carrying a tiny Retry-After (10ms): succeeds on the 5th try — past the transient cap of 2,
     // proving rate-limit retries are more patient and that the carried wait is accepted.

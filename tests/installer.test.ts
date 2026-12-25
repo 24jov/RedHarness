@@ -8,14 +8,14 @@ const roots: string[] = [];
 const installer = resolve(import.meta.dir, "../install.sh");
 afterEach(async () => { await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true }))); });
 async function fixture(os = "Darwin", arch = "arm64", missingBinary = false) {
-  const root = await mkdtemp(join(tmpdir(), "openhack-installer-")); roots.push(root);
+  const root = await mkdtemp(join(tmpdir(), "redharness-installer-")); roots.push(root);
   const home = join(root, "home with spaces"), mocks = join(root, "commands");
   await mkdir(home); await mkdir(mocks);
   const platform = os === "Darwin" ? "darwin" : "linux";
   const target = arch === "arm64" || arch === "aarch64" ? "arm64" : "x64";
-  const name = `openhack-2.1.1-${platform}-${target}`;
+  const name = `redharness-0.1.0-${platform}-${target}`;
   const folder = join(root, name); await mkdir(folder);
-  if (!missingBinary) await writeFile(join(folder, "openhack"), "fixture executable; must not be run by installer\n");
+  if (!missingBinary) await writeFile(join(folder, "redharness"), "fixture executable; must not be run by installer\n");
   for (const notice of ["LICENSE", "THIRD_PARTY_NOTICES.md", "BUN-LICENSE.md", "FONT-LICENSE.txt", "DEPENDENCY-LICENSES.txt"])
     await writeFile(join(folder, notice), "license fixture\n");
   const archive = join(root, name + ".tar.gz");
@@ -55,11 +55,11 @@ for (const [os, arch, target] of [["Darwin", "arm64", "darwin-arm64"], ["Darwin"
     const f = await fixture(os, arch);
     const result = await f.run();
     expect(result.code).toBe(0);
-    const binary = join(f.home, ".local/bin/openhack");
+    const binary = join(f.home, ".local/bin/redharness");
     expect(await readFile(binary, "utf8")).toContain("must not be run");
     expect((await stat(binary)).mode & 0o777).toBe(0o755);
-    expect(await readFile(join(f.home, ".local/bin/openhack-licenses/BUN-LICENSE.md"), "utf8")).toContain("license fixture");
-    expect(await readFile(f.log, "utf8")).toContain(`/releases/download/v2.1.1/openhack-2.1.1-${target}.tar.gz`);
+    expect(await readFile(join(f.home, ".local/bin/redharness-licenses/BUN-LICENSE.md"), "utf8")).toContain("license fixture");
+    expect(await readFile(f.log, "utf8")).toContain(`/releases/download/v0.1.0/redharness-0.1.0-${target}.tar.gz`);
     expect(result.out).toContain('export PATH="$HOME/.local/bin:$PATH"');
   });
 }
@@ -67,7 +67,7 @@ for (const [os, arch, target] of [["Darwin", "arm64", "darwin-arm64"], ["Darwin"
 test("installer preserves an existing installation after bad checksum or failed download", async () => {
   const f = await fixture();
   const dir = join(f.root, "custom bin"); await mkdir(dir);
-  const binary = join(dir, "openhack"); await writeFile(binary, "existing");
+  const binary = join(dir, "redharness"); await writeFile(binary, "existing");
   await writeFile(f.checksum, `${"0".repeat(64)}  ${f.name}.tar.gz\n`);
   expect((await f.run(["--install-dir", dir])).err).toContain("Checksum mismatch");
   expect(await readFile(binary, "utf8")).toBe("existing");
@@ -83,7 +83,7 @@ test("installer rejects malformed metadata, missing executable, unsupported host
   expect((await f.run()).err).toContain("Invalid release checksum");
   expect((await f.run(["--version", "../../evil"])).code).not.toBe(0);
   expect((await f.run(["--version", "2.1.0\n3.0.0"])).code).not.toBe(0);
-  expect((await f.run(["--version", "0.2.4"])).code).not.toBe(0);
+  expect((await f.run(["--version", "0.2"])).code).not.toBe(0);
   expect((await f.run([], { TEST_OS: "Windows_NT" })).err).toContain("For Windows");
   expect((await f.run([], { TEST_ARCH: "riscv64" })).err).toContain("Unsupported processor");
   expect((await f.run([], { TEST_OS: "Linux", TEST_LIBC: "musl" })).err).toContain("Alpine/musl");
@@ -94,7 +94,7 @@ test("installer rejects malformed metadata, missing executable, unsupported host
 test("installer supports custom directories and replaces an old binary", async () => {
   const f = await fixture();
   const dir = join(f.root, "custom bin"); await mkdir(dir);
-  await writeFile(join(dir, "openhack"), "old");
-  expect((await f.run(["--version", "v2.1.1", "--install-dir", dir])).code).toBe(0);
-  expect(await readFile(join(dir, "openhack"), "utf8")).toContain("fixture executable");
+  await writeFile(join(dir, "redharness"), "old");
+  expect((await f.run(["--version", "v0.1.0", "--install-dir", dir])).code).toBe(0);
+  expect(await readFile(join(dir, "redharness"), "utf8")).toContain("fixture executable");
 });

@@ -1,8 +1,8 @@
 import { FileContent, GitHub, Monitor, Moon, Sun } from "./nucleo-icons";
 
 const LINKS = [
-  { href: "https://openhack.com/docs", label: "Docs", Icon: FileContent },
-  { href: "https://github.com/openhackai/OpenHack", label: "GitHub", Icon: GitHub },
+  { href: "https://github.com/24jov/RedHarness#readme", label: "Docs", Icon: FileContent },
+  { href: "https://github.com/24jov/RedHarness", label: "GitHub", Icon: GitHub },
 ] as const;
 
 export type ThemeChoice = "system" | "light" | "dark";

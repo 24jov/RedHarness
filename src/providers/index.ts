@@ -74,7 +74,7 @@ export async function providerStatuses(refresh = false, saved: ApiCredentials = 
     const variable = credentialVariables[id]!;
     const credentialSource = process.env[variable]?.trim() ? "environment" : saved[id] ? "saved" : undefined;
     const detail = credentialSource === "environment" ? `${variable} is configured in the environment.`
-      : credentials[id] ? "An API key is saved in this OpenHack workspace." : "Connect an API key in OpenHack setup or set the provider environment variable.";
+      : credentials[id] ? "An API key is saved in this RedHarness workspace." : "Connect an API key in RedHarness setup or set the provider environment variable.";
     return { id, ready: !!credentials[id], detail, savedKeyConfigured: !!saved[id], ...(credentialSource ? { credentialSource } : {}) };
   };
   return [
@@ -91,7 +91,7 @@ const API_NAMES: Record<"openai" | "anthropic" | "morph" | "silkcompute", string
 
 export async function requireProvider(provider: ProviderRef, saved: ApiCredentials = {}, customEndpoints: CustomEndpoint[] = []): Promise<void> {
   if (provider === "openai" || provider === "anthropic" || provider === "morph" || provider === "silkcompute") {
-    if (!effectiveCredentials(saved)[provider]) throw new Error(`Connect ${API_NAMES[provider]} API key in OpenHack setup or set ${credentialVariables[provider]}.`);
+    if (!effectiveCredentials(saved)[provider]) throw new Error(`Connect ${API_NAMES[provider]} API key in RedHarness setup or set ${credentialVariables[provider]}.`);
     return;
   }
   if (isCustomRef(provider)) {

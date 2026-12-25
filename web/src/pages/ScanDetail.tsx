@@ -321,7 +321,7 @@ function GuardrailBanner({ scan, hasFindings }: { scan: Report; hasFindings: boo
       <CircleAlert size={18} aria-hidden="true" />
       <div>
         <strong>Model guardrail prevented complete coverage</strong>
-        <p>{providerName}'s selected model declined part of the source review. OpenHack cannot override the model's guardrails. {hasFindings ? "This scan saved findings; check the Findings view for their status. " : "No findings were saved. "}Use another model or provider to review the remaining source.</p>
+        <p>{providerName}'s selected model declined part of the source review. RedHarness cannot override the model's guardrails. {hasFindings ? "This scan saved findings; check the Findings view for their status. " : "No findings were saved. "}Use another model or provider to review the remaining source.</p>
         {scan.error && <small>{scan.error}</small>}
       </div>
     </section>
@@ -538,10 +538,10 @@ export function ScanDetail({
           <CircleAlert size={14} aria-hidden="true" />
           <span>
             {scan.providerWait.reason === "payment_check"
-              ? "The provider returned HTTP 402. This may be a temporary in-flight budget limit; OpenHack is retrying."
+              ? "The provider returned HTTP 402. This may be a temporary in-flight budget limit; RedHarness is retrying."
               : scan.providerWait.reason === "in_flight"
-                ? "The provider's in-flight budget is full. OpenHack reduced concurrency and is retrying."
-              : "The provider is rate-limiting this scan. OpenHack reduced concurrency and is retrying."}{" "}
+                ? "The provider's in-flight budget is full. RedHarness reduced concurrency and is retrying."
+              : "The provider is rate-limiting this scan. RedHarness reduced concurrency and is retrying."}{" "}
             Next retry: {dateTime(scan.providerWait.retryAt)} with {scan.providerWait.agents} {scan.providerWait.agents === 1 ? "agent" : "agents"}.
           </span>
         </div>

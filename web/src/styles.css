@@ -1,4 +1,4 @@
-/* OpenHack product tokens and measurements, adapted from company/app. */
+/* RedHarness product tokens and measurements, adapted from company/app. */
 @font-face {
   font-family: Inter;
   src: url("/fonts/inter-latin.woff2") format("woff2");
@@ -14,7 +14,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  /* OpenHack v2 tokens (company/app app/globals.css "--v2-*"): light = Devin palette. */
+  /* RedHarness v2 tokens (company/app app/globals.css "--v2-*"): light = Devin palette. */
   --bg: #fcfcfc;
   --panel: #fff;
   --fg: #191919;
@@ -268,12 +268,12 @@ code {
   text-overflow: ellipsis;
 }
 /* Logo: black on light, white on dark. */
-.brand .openhack-logo {
+.brand .redharness-logo {
   flex-shrink: 0;
   margin: 0 2px;
   color: #000;
 }
-:root[data-theme="dark"] .brand .openhack-logo {
+:root[data-theme="dark"] .brand .redharness-logo {
   color: #fff;
 }
 .collapse-toggle {
@@ -405,7 +405,7 @@ kbd,
   padding: 8px;
   flex-shrink: 0;
 }
-/* Footer links (OpenHack Pro, Docs, GitHub, Settings) are plain sidebar rows, then the theme switch. */
+/* Footer links (RedHarness Pro, Docs, GitHub, Settings) are plain sidebar rows, then the theme switch. */
 .sidebar-footer {
   gap: 2px;
 }
@@ -2488,7 +2488,7 @@ button.sidebar-link {
 }
 
 /* Full-page 404 and error states (company/app app/not-found.tsx + error-state-page.tsx):
-   a centered column under an OpenHack header, over a faint fading dot grid. */
+   a centered column under an RedHarness header, over a faint fading dot grid. */
 .status-page {
   display: flex;
   flex-direction: column;

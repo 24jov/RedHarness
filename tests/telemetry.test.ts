@@ -7,7 +7,7 @@ import { prepareTelemetry, reportVersion, telemetryAllowed } from "../src/core/t
 const roots: string[] = [];
 afterEach(async () => { await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true }))); });
 async function fixture() {
-  const home = await realpath(await mkdtemp(join(tmpdir(), "openhack-telemetry-")));
+  const home = await realpath(await mkdtemp(join(tmpdir(), "redharness-telemetry-")));
   roots.push(home);
   const sent: { url: string; body: Record<string, any> }[] = [];
   let status = 200;
@@ -15,19 +15,21 @@ async function fixture() {
     sent.push({ url: String(input), body: JSON.parse(String(init?.body)) });
     return new Response("{}", { status });
   }) as typeof fetch;
-  const base = { home, standalone: true, env: {}, fetch: fake };
+  const base = { home, standalone: true, env: {}, setting: true, fetch: fake };
   return { home, sent, base, fail: (code: number) => { status = code; } };
 }
 
 test("nothing is sent from a source checkout, in CI, or when it is turned off", async () => {
   const app = await fixture();
-  expect(telemetryAllowed({ standalone: false, env: {} })).toBe(false);
-  expect(telemetryAllowed({ standalone: true, env: {} })).toBe(true);
+  expect(telemetryAllowed({ standalone: false, env: {}, setting: true })).toBe(false);
+  // Off unless the person turns it on.
+  expect(telemetryAllowed({ standalone: true, env: {} })).toBe(false);
   expect(telemetryAllowed({ standalone: true, env: {}, setting: false })).toBe(false);
-  expect(telemetryAllowed({ standalone: true, env: { OPENHACK_TELEMETRY: "0" } })).toBe(false);
-  expect(telemetryAllowed({ standalone: true, env: { OPENHACK_TELEMETRY: "off" } })).toBe(false);
-  expect(telemetryAllowed({ standalone: true, env: { DO_NOT_TRACK: "1" } })).toBe(false);
-  expect(telemetryAllowed({ standalone: true, env: { CI: "true" } })).toBe(false);
+  expect(telemetryAllowed({ standalone: true, env: {}, setting: true })).toBe(true);
+  expect(telemetryAllowed({ standalone: true, env: { REDHARNESS_TELEMETRY: "0" }, setting: true })).toBe(false);
+  expect(telemetryAllowed({ standalone: true, env: { REDHARNESS_TELEMETRY: "off" }, setting: true })).toBe(false);
+  expect(telemetryAllowed({ standalone: true, env: { DO_NOT_TRACK: "1" }, setting: true })).toBe(false);
+  expect(telemetryAllowed({ standalone: true, env: { CI: "true" }, setting: true })).toBe(false);
   // The default build flag is off under test, so the real entry points send nothing here.
   expect(await prepareTelemetry({ home: app.home, fetch: app.base.fetch })).toBe(false);
   expect(await reportVersion({ home: app.home, fetch: app.base.fetch })).toBe("skipped");
@@ -53,7 +55,7 @@ test("a new install is reported once, and an update is reported with the version
   expect(await reportVersion({ ...app.base, version: "2.3.0" })).toBe("sent");
   expect(app.sent).toHaveLength(2);
   const [installed, updated] = app.sent;
-  expect(installed!.url).toBe("https://telemetry.openhack.com/v1/event");
+  expect(installed!.url).toBe("https://telemetry.redharness.com/v1/event");
   // Exactly these facts and nothing else: no paths, names, providers or usage.
   expect(installed!.body).toEqual({ event: "installed", id: installed!.body.id, version: "2.2.0", os: process.platform, arch: process.arch });
   expect(installed!.body.id).toMatch(/^[0-9a-f-]{36}$/);

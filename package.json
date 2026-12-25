@@ -1,11 +1,11 @@
 {
-  "name": "@openhack/local",
-  "version": "2.1.1",
+  "name": "@redharness/local",
+  "version": "0.1.0",
   "license": "AGPL-3.0-only",
-  "description": "Local OpenHack source scanning and findings dashboard",
+  "description": "Local AI security scanner with deeper, proof-driven pentests",
   "type": "module",
   "bin": {
-    "openhack": "./bin/openhack"
+    "redharness": "./bin/redharness"
   },
   "files": [
     "bin",

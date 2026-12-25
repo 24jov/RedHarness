@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { OpenHackLogo } from "./ui";
+import { RedHarnessLogo } from "./ui";
 
 /**
  * Full-page 404 and error states, matching the company/app app/not-found.tsx and
- * components/error-state-page.tsx designs: a centered column under an OpenHack
+ * components/error-state-page.tsx designs: a centered column under an RedHarness
  * header, over a faint dot grid that fades out toward the edges.
  */
 function StatusShell({ dotGrid = true, compact = false, children }: { dotGrid?: boolean; compact?: boolean; children: ReactNode }) {
@@ -11,9 +11,9 @@ function StatusShell({ dotGrid = true, compact = false, children }: { dotGrid?: 
     <div className={compact ? "status-page status-page-compact" : "status-page"}>
       {!compact && (
         <header className="status-header">
-          <a href="#/" className="status-brand" aria-label="OpenHack home">
-            <OpenHackLogo size={16} />
-            <span>OpenHack</span>
+          <a href="#/" className="status-brand" aria-label="RedHarness home">
+            <RedHarnessLogo size={16} />
+            <span>RedHarness</span>
           </a>
         </header>
       )}

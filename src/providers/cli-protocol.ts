@@ -36,7 +36,7 @@ export class RateLimitError extends Error {
     this.name = "RateLimitError"; this.retryAfterMs = retryAfterMs; this.reason = reason;
   }
 }
-/** A provider refusal that cannot be fixed by waiting; its message is written entirely by OpenHack. */
+/** A provider refusal that cannot be fixed by waiting; its message is written entirely by RedHarness. */
 export class ProviderStopError extends Error {
   constructor(message: string) { super(message); this.name = "ProviderStopError"; }
 }

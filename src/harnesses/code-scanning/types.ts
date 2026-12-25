@@ -45,7 +45,7 @@ export const proofSchema = z.object({
   prerequisites: z.string().max(1500), script: z.string().max(10000), expected: z.string().max(1500),
 });
 /**
- * A proof of concept written from the source for a confirmed finding. OpenHack
+ * A proof of concept written from the source for a confirmed finding. RedHarness
  * never runs it: a scan reads code and has no running target. "unavailable"
  * says why none was written.
  */
@@ -98,7 +98,7 @@ export const reportSchema = z.object({
   /** Temporary provider backoff; the scan remains active and retries at this time. */
   providerWait: z.object({ reason: z.enum(["rate_limit", "in_flight", "payment_check"]), retryAt: z.string(), agents: z.number().int().positive() }).optional(),
   /**
-   * How many times OpenHack has automatically resumed this scan to clear a partial result (never a spend-limit pause).
+   * How many times RedHarness has automatically resumed this scan to clear a partial result (never a spend-limit pause).
    * Bounded by AUTO_RESUME_LIMIT so a scan that cannot finish does not retry forever; a manual resume clears it.
    */
   autoResumeAttempts: z.number().int().nonnegative().optional(),

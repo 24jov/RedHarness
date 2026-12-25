@@ -6,12 +6,12 @@ import { standalone as builtStandalone } from "../server/embedded";
 import { version as builtVersion } from "../../package.json";
 
 /**
- * The only telemetry OpenHack has: one event when it is installed and one each time it is updated.
+ * The only telemetry RedHarness has: one event when it is installed and one each time it is updated.
  * An event carries the version, the operating system, the processor type and a random ID made for
  * this install. Nothing about projects, targets, findings, providers or usage is ever sent.
  */
-/** OpenHack's own collector. It stores the event and nothing about the request: no address, no location. */
-const EVENT_URL = "https://telemetry.openhack.com/v1/event";
+/** RedHarness's own collector. It stores the event and nothing about the request: no address, no location. */
+const EVENT_URL = "https://telemetry.redharness.com/v1/event";
 
 const stateSchema = z.object({
   id: z.string().uuid(),
@@ -26,7 +26,7 @@ type State = z.infer<typeof stateSchema>;
 
 export interface TelemetryOptions {
   home: string;
-  /** The person's setting; unset means on. */
+  /** The person's setting; unset means off. RedHarness telemetry is opt-in. */
   setting?: boolean;
   version?: string;
   standalone?: boolean;
@@ -38,8 +38,8 @@ export interface TelemetryOptions {
 export function telemetryAllowed(options: Pick<TelemetryOptions, "setting" | "standalone" | "env">): boolean {
   const env = options.env ?? process.env;
   if (!(options.standalone ?? builtStandalone)) return false;
-  if (options.setting === false) return false;
-  if (/^(0|false|off|no)$/i.test(env.OPENHACK_TELEMETRY ?? "")) return false;
+  if (options.setting !== true) return false;
+  if (/^(0|false|off|no)$/i.test(env.REDHARNESS_TELEMETRY ?? "")) return false;
   if (env.DO_NOT_TRACK && env.DO_NOT_TRACK !== "0") return false;
   if (env.CI) return false;
   return true;
@@ -78,7 +78,7 @@ export async function prepareTelemetry(options: TelemetryOptions): Promise<boole
 
 /**
  * Sends the install or update event if this version has not been reported yet. Never throws and
- * never waits long: a failure is tried again the next time OpenHack starts.
+ * never waits long: a failure is tried again the next time RedHarness starts.
  */
 export async function reportVersion(options: TelemetryOptions): Promise<"sent" | "skipped" | "failed"> {
   if (!telemetryAllowed(options)) return "skipped";
@@ -99,13 +99,13 @@ export async function reportVersion(options: TelemetryOptions): Promise<"sent" |
         os: process.platform,
         arch: process.arch,
       };
-      if (env.OPENHACK_TELEMETRY_DEBUG === "1") console.error(`telemetry: ${JSON.stringify(body)}`);
+      if (env.REDHARNESS_TELEMETRY_DEBUG === "1") console.error(`telemetry: ${JSON.stringify(body)}`);
       const response = await (options.fetch ?? fetch)(EVENT_URL, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body), signal: AbortSignal.timeout(5000),
       });
       await response.body?.cancel();
-      if (env.OPENHACK_TELEMETRY_DEBUG === "1") console.error(`telemetry: status ${response.status}`);
+      if (env.REDHARNESS_TELEMETRY_DEBUG === "1") console.error(`telemetry: status ${response.status}`);
       if (!response.ok) return "failed";
       await atomicJson(statePath(options.home), { ...state, reported: version } satisfies State);
       return "sent";

@@ -16,7 +16,7 @@ import type {
 import type { PentestFindingRecord, PentestFindingsResponse } from "../../src/shared/pentest";
 import { request, errorMessage } from "./api";
 import { EndpointsProvider, type EndpointInfo } from "./components/provider-icons";
-import { GroundMark, GoldGroundMark, ErrorBanner, OpenHackLogo } from "./components/ui";
+import { GoldGroundMark, ErrorBanner, RedHarnessLogo } from "./components/ui";
 import {
   IconNavOverview,
   IconNavPentests,
@@ -30,7 +30,6 @@ import { NewScanPage } from "./pages/NewScanPage";
 import { FindingsPage } from "./pages/FindingsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { DashboardPage } from "./pages/DashboardPage";
-import { ProPage } from "./pages/ProPage";
 import { HomePage } from "./pages/HomePage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { PentestsPage } from "./pages/pentests/PentestsPage";
@@ -39,8 +38,9 @@ import { Onboarding } from "./components/Onboarding";
 import { useRequestGate } from "./use-request-gate";
 import { hashParts, replaceRoute } from "./url-state";
 
-export type Page = "home" | "dashboard" | "scans" | "findings" | "pentests" | "projects" | "pro" | "settings";
-const PAGES: readonly Page[] = ["dashboard", "scans", "findings", "pentests", "projects", "pro", "settings"];
+// The upstream Pro page advertised the hosted product; RedHarness has no Pro tier.
+export type Page = "home" | "dashboard" | "scans" | "findings" | "pentests" | "projects" | "settings";
+const PAGES: readonly Page[] = ["dashboard", "scans", "findings", "pentests", "projects", "settings"];
 function decode(value?: string) {
   if (!value) return undefined;
   try {
@@ -75,7 +75,7 @@ export function navigate(page: Page, id?: string, sub?: string) {
 export { replaceRoute };
 
 const NAV_ITEMS = [
-  { page: "home", label: "OpenHack Assistant", Icon: GoldGroundMark },
+  { page: "home", label: "RedHarness Assistant", Icon: GoldGroundMark },
   { page: "dashboard", label: "Dashboard", Icon: IconNavOverview },
   { page: "scans", label: "Scans", Icon: IconNavScans },
   { page: "findings", label: "Findings", Icon: IconNavShield },
@@ -88,7 +88,7 @@ const DARK_QUERY = "(prefers-color-scheme: dark)";
 /** The saved theme choice; "system" follows the OS (company/app account menu). */
 function readTheme(): ThemeChoice {
   try {
-    const saved = localStorage.getItem("openhack-theme");
+    const saved = localStorage.getItem("redharness-theme");
     return saved === "light" || saved === "system" ? saved : "dark";
   } catch {
     return "dark";
@@ -258,7 +258,7 @@ export function App() {
   }, [resolvedTheme]);
   useEffect(() => {
     try {
-      localStorage.setItem("openhack-theme", theme);
+      localStorage.setItem("redharness-theme", theme);
     } catch {}
   }, [theme]);
   // An unknown hash route gets the full-page 404, matching the app.
@@ -299,9 +299,9 @@ export function App() {
       </a>
       <aside className="sidebar" aria-label="Sidebar">
         <div className="sidebar-header">
-          <a href="#/" className="brand" aria-label="OpenHack home">
-            <OpenHackLogo size={15} />
-            <span className="brand-name">OpenHack</span>
+          <a href="#/" className="brand" aria-label="RedHarness home">
+            <RedHarnessLogo size={15} />
+            <span className="brand-name">RedHarness</span>
           </a>
           {!railForced && (
             <Button
@@ -349,16 +349,6 @@ export function App() {
           ))}
         </nav>
         <div className="sidebar-footer">
-          <a
-            href={routeHash("pro")}
-            className="sidebar-link sidebar-pro"
-            aria-label="OpenHack Pro"
-            title={rail ? "OpenHack Pro" : undefined}
-            aria-current={route.page === "pro" ? "page" : undefined}
-          >
-            <GroundMark size={16} />
-            <span>OpenHack Pro</span>
-          </a>
           <SidebarLinks
             rail={rail}
             theme={theme}
@@ -418,7 +408,6 @@ export function App() {
             <ProjectsPage scans={scans} findings={settledFindings} loading={loading} refresh={refresh} />
           )}
           {route.page === "settings" && <SettingsPage tab={route.id} onEndpointsChange={setEndpoints} />}
-          {route.page === "pro" && <ProPage />}
         </ErrorBoundary>
       </main>
       </div>

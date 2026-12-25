@@ -1,7 +1,7 @@
-/** The optional OpenHack account, as the dashboard sees it. The sign-in token never leaves the local server. */
+/** The optional RedHarness account, as the dashboard sees it. The sign-in token never leaves the local server. */
 export interface AccountView {
   signedIn: boolean;
-  /** The OpenHack app this install signs in to. */
+  /** The RedHarness app this install signs in to. */
   appUrl: string;
   email?: string;
   name?: string;

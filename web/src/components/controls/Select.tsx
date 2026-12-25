@@ -26,7 +26,7 @@ export interface SelectProps {
   "aria-invalid"?: boolean;
 }
 
-/** Shared OpenHack select: a keyboard-navigable, portalled Base UI listbox. */
+/** Shared RedHarness select: a keyboard-navigable, portalled Base UI listbox. */
 export function Select({
   value,
   onValueChange,

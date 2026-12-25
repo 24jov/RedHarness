@@ -1,7 +1,7 @@
 import type { SVGProps, ReactNode } from "react";
 
 /**
- * Existing product controls reuse the exact OpenHack app icon geometry.
+ * Existing product controls reuse the exact RedHarness app icon geometry.
  * New local-only controls use the installed Nucleo UI library. The manifest
  * records each app export and its corresponding Desktop Nucleo source.
  */
@@ -32,21 +32,21 @@ function NucleoSvg({
   );
 }
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconChevronRight */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconChevronRight */
 export const ChevronRight = (p: IconProps) => (
   <NucleoSvg {...p}>
     <polyline points="6.5 2.75 12.75 9 6.5 15.25" />
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconChevronLeft */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconChevronLeft */
 export const ArrowLeft = (p: IconProps) => (
   <NucleoSvg {...p}>
     <polyline points="11.5 15.25 5.25 9 11.5 2.75" />
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconArrowUpRight */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconArrowUpRight */
 export const ArrowUpRight = (p: IconProps) => (
   <NucleoSvg {...p}>
     <line x1="14.25" y1="3.75" x2="3.75" y2="14.25" />
@@ -54,14 +54,14 @@ export const ArrowUpRight = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconCheck */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconCheck */
 export const Check = (p: IconProps) => (
   <NucleoSvg {...p}>
     <polyline points="2.75 9.25 6.75 14.25 15.25 3.75" />
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconCopy */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconCopy */
 export const Copy = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M2.25 6.75V13.25C2.25 14.355 3.145 15.25 4.25 15.25H11.75" />
@@ -69,7 +69,7 @@ export const Copy = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconRefresh */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconRefresh */
 export const RefreshCw = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M1.75 3.25L2.29 6.25C3.373 3.61 5.969 1.75 9 1.75C12.9367 1.75 16.1407 4.89165 16.2473 8.79895" />
@@ -77,7 +77,7 @@ export const RefreshCw = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconFolder */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconFolder */
 export const Folder = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M2.25,8.75V4.75c0-1.105,.895-2,2-2h1.951c.607,0,1.18,.275,1.56,.748l.603,.752h5.386c1.105,0,2,.895,2,2v2.844" />
@@ -85,7 +85,7 @@ export const Folder = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconPlay */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconPlay */
 export const Play = (p: IconProps) => (
   <NucleoSvg strokeWidth={1.75} {...p}>
     <path d="M5.245,2.878l9.492,5.256c.685,.379,.685,1.353,0,1.732L5.245,15.122c-.669,.371-1.495-.108-1.495-.866V3.744c0-.758,.825-1.237,1.495-.866Z" />
@@ -99,14 +99,14 @@ export const PlayFill = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconMediaStopFill */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconMediaStopFill */
 export const Square = (p: IconProps) => (
   <NucleoSvg {...p} stroke="none" fill="currentColor">
     <rect x="2" y="2" width="14" height="14" rx="2.75" ry="2.75" />
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconStatusNewDots */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconStatusNewDots */
 export const Circle = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M4.987,2.961c.778-.518,1.662-.89,2.612-1.075" />
@@ -120,7 +120,7 @@ export const Circle = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconXmark */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconXmark */
 export const X = (p: IconProps) => (
   <NucleoSvg {...p}>
     <line x1="14" y1="4" x2="4" y2="14" />
@@ -128,7 +128,7 @@ export const X = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconStatusWontFix */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconStatusWontFix */
 export const XCircle = (p: IconProps) => (
   <NucleoSvg {...p}>
     <circle cx="9" cy="9" r="7.25" />
@@ -137,7 +137,7 @@ export const XCircle = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconCircleCheck */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconCircleCheck */
 export const CheckCircle2 = (p: IconProps) => (
   <NucleoSvg {...p}>
     <circle cx="9" cy="9" r="7.25" />
@@ -145,7 +145,7 @@ export const CheckCircle2 = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconCircleWarning */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconCircleWarning */
 export const CircleAlert = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M9 16.25C13.0041 16.25 16.25 13.004 16.25 9C16.25 4.996 13.0041 1.75 9 1.75C4.9959 1.75 1.75 4.996 1.75 9C1.75 13.004 4.9959 16.25 9 16.25Z" />
@@ -158,7 +158,7 @@ export const CircleAlert = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconStatusFalsePositive */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconStatusFalsePositive */
 export const CircleSlash = (p: IconProps) => (
   <NucleoSvg {...p}>
     <circle cx="9" cy="9" r="7.25" />
@@ -167,7 +167,7 @@ export const CircleSlash = (p: IconProps) => (
 );
 
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconSearch */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconSearch */
 export const Search = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M15.75 15.75L11.639 11.639" />
@@ -175,7 +175,7 @@ export const Search = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconStatusVerified */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconStatusVerified */
 export const ShieldCheck = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M9.305,1.848l5.25,1.68c.414,.133,.695,.518,.695,.952v6.52c0,3.03-4.684,4.748-5.942,5.155-.203,.066-.413,.066-.616,0-1.258-.407-5.942-2.125-5.942-5.155V4.48c0-.435,.281-.82,.695-.952l5.25-1.68c.198-.063,.411-.063,.61,0Z" />
@@ -219,7 +219,7 @@ export function Save(props: IconProps) {
   );
 }
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconMonitor */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconMonitor */
 export const Monitor = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M5.75 15.75C6.508 15.511 7.628 15.25 9 15.25C9.795 15.25 10.941 15.338 12.25 15.75" />
@@ -228,14 +228,14 @@ export const Monitor = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconMoon */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconMoon */
 export const Moon = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M13,11.75c-3.452,0-6.25-2.798-6.25-6.25,0-1.352,.433-2.599,1.162-3.622-3.364,.628-5.912,3.575-5.912,7.122,0,4.004,3.246,7.25,7.25,7.25,3.372,0,6.198-2.306,7.009-5.424-.95,.583-2.063,.924-3.259,.924Z" />
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconSun */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconSun */
 export const Sun = (p: IconProps) => (
   <NucleoSvg {...p}>
     <line x1="9" y1="1.25" x2="9" y2="2.25" />
@@ -250,7 +250,7 @@ export const Sun = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconSidebarToggle */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconSidebarToggle */
 export const PanelLeftClose = (p: IconProps) => (
   <NucleoSvg {...p}>
     <g fill="none">
@@ -260,7 +260,7 @@ export const PanelLeftClose = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconSidebarToggle */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconSidebarToggle */
 export const PanelLeftOpen = (p: IconProps) => (
   <NucleoSvg {...p}>
     <g fill="none">
@@ -270,7 +270,7 @@ export const PanelLeftOpen = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2/icons.tsx#IconDashboard */
+/** RedHarness app: components/v2/icons.tsx#IconDashboard */
 export const IconNavOverview = (p: IconProps) => (
   <NucleoSvg {...p}>
     <rect x="2.75" y="2.75" width="4.5" height="4.5" rx="1" />
@@ -280,7 +280,7 @@ export const IconNavOverview = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2/icons.tsx#IconScans */
+/** RedHarness app: components/v2/icons.tsx#IconScans */
 export const IconNavScans = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M15.75 15.75L11.639 11.639" />
@@ -289,7 +289,7 @@ export const IconNavScans = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2/icons.tsx#IconVulnerabilities */
+/** RedHarness app: components/v2/icons.tsx#IconVulnerabilities */
 export const IconNavShield = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M9.305 1.848L14.555 3.528C14.969 3.661 15.25 4.046 15.25 4.48V11C15.25 14.03 10.566 15.748 9.308 16.155C9.105 16.221 8.895 16.221 8.692 16.155C7.434 15.748 2.75 14.03 2.75 11V4.48C2.75 4.045 3.031 3.66 3.445 3.528L8.695 1.848C8.893 1.785 9.106 1.785 9.305 1.848Z" />
@@ -298,7 +298,7 @@ export const IconNavShield = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconNavSettings */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconNavSettings */
 export const IconNavSettings = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M9 11.249C10.243 11.249 11.25 10.242 11.25 9C11.25 7.757 10.243 6.75 9 6.75C7.757 6.75 6.75 7.757 6.75 9C6.75 10.242 7.757 11.249 9 11.249Z" />
@@ -306,7 +306,7 @@ export const IconNavSettings = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2/icons.tsx#IconArrowRight */
+/** RedHarness app: components/v2/icons.tsx#IconArrowRight */
 export const ArrowRight = (p: IconProps) => (
   <NucleoSvg {...p}>
     <line x1="15.25" y1="9" x2="2.75" y2="9" />
@@ -314,7 +314,7 @@ export const ArrowRight = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2/icons.tsx#IconDots */
+/** RedHarness app: components/v2/icons.tsx#IconDots */
 export const Dots = (p: IconProps) => (
   <NucleoSvg {...p}>
     <circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none" />
@@ -323,14 +323,14 @@ export const Dots = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2/icons.tsx#IconHome */
+/** RedHarness app: components/v2/icons.tsx#IconHome */
 export const IconNavHome = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M3.145 5.95L8.395 1.96C8.753 1.688 9.248 1.688 9.605 1.96L14.855 5.95C15.104 6.139 15.25 6.434 15.25 6.746V14.25C15.25 15.355 14.355 16.25 13.25 16.25H4.75C3.645 16.25 2.75 15.355 2.75 14.25V6.746C2.75 6.433 2.896 6.139 3.145 5.95Z" />
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconClock */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconClock */
 export const Clock = (p: IconProps) => (
   <NucleoSvg {...p}>
     <circle cx="9" cy="9" r="7.25" />
@@ -338,7 +338,7 @@ export const Clock = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconTrash */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconTrash */
 export const Trash = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M13.6977 7.75L13.35 14.35C13.294 15.4201 12.416 16.25 11.353 16.25H6.64804C5.58404 16.25 4.70703 15.42 4.65103 14.35L4.30334 7.75" />
@@ -347,7 +347,7 @@ export const Trash = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2-pages/home/icons.tsx#ComposeIcon */
+/** RedHarness app: components/v2-pages/home/icons.tsx#ComposeIcon */
 export const Compose = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M15.25,7.75v5.5c0,1.105-.895,2-2,2H4.75c-1.105,0-2-.895-2-2V4.75c0-1.105,.895-2,2-2h5.5" />
@@ -363,7 +363,7 @@ export const PenWriting = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2-pages/home/icons.tsx#ArrowUpIcon */
+/** RedHarness app: components/v2-pages/home/icons.tsx#ArrowUpIcon */
 export const ArrowUp = (p: IconProps) => (
   <NucleoSvg {...p}>
     <line x1="9" y1="2.75" x2="9" y2="15.25" strokeWidth={1.75} />
@@ -412,7 +412,7 @@ export const FileContent = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2-pages/home/icons.tsx#DocumentIcon */
+/** RedHarness app: components/v2-pages/home/icons.tsx#DocumentIcon */
 export const File = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M15.16,6.25h-3.41c-.552,0-1-.448-1-1V1.852" />
@@ -420,14 +420,14 @@ export const File = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2/icons.tsx#IconGitHub (filled mark; the project picker icon, as in the app). */
+/** RedHarness app: components/v2/icons.tsx#IconGitHub (filled mark; the project picker icon, as in the app). */
 export const GitHub = ({ size = 14, ...props }: IconProps) => (
   <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true" focusable="false" fill="currentColor" {...props} style={{ flexShrink: 0, ...props.style }}>
     <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
   </svg>
 );
 
-/** OpenHack app: components/v2/icons.tsx#IconRepositories */
+/** RedHarness app: components/v2/icons.tsx#IconRepositories */
 export const IconNavProjects = (p: IconProps) => (
   <NucleoSvg {...p}>
     <path d="M2.58,6.149L8.385,1.949c.367-.266,.864-.266,1.231,0l5.805,4.2c.579,.419,.579,1.282,0,1.701l-5.805,4.2c-.367,.266-.864,.266-1.231,0L2.58,7.851c-.579-.419-.579-1.282,0-1.701Z" />
@@ -435,7 +435,7 @@ export const IconNavProjects = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconChevronDown */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconChevronDown */
 export const ChevronDown = (p: IconProps) => (
   <NucleoSvg {...p}>
     <polyline points="15.25 6.5 9 12.75 2.75 6.5" />
@@ -458,7 +458,7 @@ export const Minimize = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconPlus */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconPlus */
 export const Plus = (p: IconProps) => (
   <NucleoSvg {...p}>
     <line x1="9" y1="3.25" x2="9" y2="14.75" />
@@ -466,14 +466,14 @@ export const Plus = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/ui/nucleo-icons.tsx#IconScMinus */
+/** RedHarness app: components/ui/nucleo-icons.tsx#IconScMinus */
 export const Minus = (p: IconProps) => (
   <NucleoSvg {...p}>
     <line x1="3.25" y1="9" x2="14.75" y2="9" />
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2/icons.tsx#IconAiPentesting (v2 sidebar Pentesting glyph) */
+/** RedHarness app: components/v2/icons.tsx#IconAiPentesting (v2 sidebar Pentesting glyph) */
 export const IconNavPentests = (p: IconProps) => (
   <NucleoSvg {...p}>
     <line x1="9" y1="4.25" x2="9" y2="1.75" />
@@ -548,7 +548,7 @@ export const Lock = (p: IconProps) => (
   </NucleoSvg>
 );
 
-/** OpenHack app: components/v2-pages/ai-pentesting/icons.tsx#IconGlobe */
+/** RedHarness app: components/v2-pages/ai-pentesting/icons.tsx#IconGlobe */
 export const Globe = (p: IconProps) => (
   <NucleoSvg {...p}>
     <ellipse cx="9" cy="9" rx="7.25" ry="3" />

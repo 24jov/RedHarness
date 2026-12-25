@@ -2,27 +2,21 @@ import { Input } from "./controls/Input";
 import { Search, ShieldCheck } from "./nucleo-icons";
 import { useId, type ReactNode } from "react";
 
-/** Official OpenHack mark (company/app components/v2/icons.tsx#IconOpenHackMark). */
+/** RedHarness mark: a harness loop around a check — the loop that tests, and the proof that it worked. */
 export function GroundMark({ size = 14 }: { size?: number }) {
   return (
-    <svg
-      viewBox="-14 -6.5 193 193"
-      width={size}
-      height={size}
-      fill="currentColor"
-      aria-hidden="true"
-      className="ground-mark"
-    >
-      <path d="M1 108V90.25H73.75V0.999988H91.5V90.25H164.25V108H1ZM46 179.25V161.5H119.25V179.25H46ZM23.5 143.5V125.75H141.75V143.5H23.5Z" />
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="ground-mark">
+      <circle cx="12" cy="12" r="8.4" />
+      <path d="M8.1 12.3l2.7 2.7 5.1-5.6" />
     </svg>
   );
 }
 
-/** The OpenHack mark in gold, for OpenHack Assistant. */
+/** The RedHarness mark in gold, for the RedHarness Assistant. */
 export function GoldGroundMark({ size = 14 }: { size?: number }) {
   const gradient = useId();
   return (
-    <svg viewBox="-14 -6.5 193 193" width={size} height={size} aria-hidden="true" className="ground-mark">
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="ground-mark">
       <defs>
         <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#ffe29a" />
@@ -30,16 +24,20 @@ export function GoldGroundMark({ size = 14 }: { size?: number }) {
           <stop offset="100%" stopColor="#b9801f" />
         </linearGradient>
       </defs>
-      <path fill={`url(#${gradient})`} d="M1 108V90.25H73.75V0.999988H91.5V90.25H164.25V108H1ZM46 179.25V161.5H119.25V179.25H46ZM23.5 143.5V125.75H141.75V143.5H23.5Z" />
+      <g stroke={`url(#${gradient})`}>
+        <circle cx="12" cy="12" r="8.4" />
+        <path d="M8.1 12.3l2.7 2.7 5.1-5.6" />
+      </g>
     </svg>
   );
 }
 
-/** OpenHack logo (brand asset "OpenHack logo - dark svg"), cropped to the mark, in currentColor. */
-export function OpenHackLogo({ size = 18 }: { size?: number }) {
+/** RedHarness brand mark in currentColor. */
+export function RedHarnessLogo({ size = 18 }: { size?: number }) {
   return (
-    <svg viewBox="198 198 800 800" width={size} height={size} fill="currentColor" aria-hidden="true" className="openhack-logo">
-      <path d="M234.458 678.512V599.386H558.765V201.524H637.892V599.386H962.199V678.512H234.458ZM435.06 996.133V917.006H761.597V996.133H435.06ZM334.759 836.765V757.639H861.898V836.765H334.759Z" />
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="redharness-logo">
+      <circle cx="12" cy="12" r="8.4" />
+      <path d="M8.1 12.3l2.7 2.7 5.1-5.6" />
     </svg>
   );
 }

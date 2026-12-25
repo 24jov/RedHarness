@@ -1,13 +1,13 @@
 #!/bin/sh
-# Install the standalone OpenHack release. No runtime, sudo, or shell-profile edits.
+# Install the standalone RedHarness release. No runtime, sudo, or shell-profile edits.
 # Pentests need Docker: if it is missing, this prints where to get it. It never
 # downloads or installs Docker.
 set -eu
 
-fail() { printf 'OpenHack: %s\n' "$*" >&2; exit 1; }
+fail() { printf 'RedHarness: %s\n' "$*" >&2; exit 1; }
 usage() {
-  printf '%s\n' 'Usage: install.sh [--version 2.1.1] [--install-dir /absolute/path]' \
-    'Defaults: version 2.1.1, installation in $HOME/.local/bin.'
+  printf '%s\n' 'Usage: install.sh [--version 0.1.0] [--install-dir /absolute/path]' \
+    'Defaults: version 0.1.0, installation in $HOME/.local/bin.'
 }
 cleanup() {
   [ -z "${work:-}" ] || rm -rf "$work"
@@ -28,7 +28,7 @@ download() {
     --connect-timeout 15 --max-time 300 --retry 3 -fsSL "$1" -o "$2"
 }
 main() {
-  version=2.1.1
+  version=0.1.0
   install_dir=${HOME:?HOME must be set}/.local/bin
   work=
   pending=
@@ -40,9 +40,9 @@ main() {
       *) fail "Unknown option: $1" ;;
     esac
   done
-  # Release names become URL and archive path components; accept stable v2+ only.
-  printf '%s\n' "$version" | awk -F. 'NF != 3 || $1 !~ /^[0-9]+$/ || $2 !~ /^[0-9]+$/ || $3 !~ /^[0-9]+$/ || $1 < 2 {exit 1} END {if (NR != 1) exit 1}' \
-    || fail 'Use a stable version such as 2.1.1 (v2 or newer).'
+  # Release names become URL and archive path components; accept stable versions only.
+  printf '%s\n' "$version" | awk -F. 'NF != 3 || $1 !~ /^[0-9]+$/ || $2 !~ /^[0-9]+$/ || $3 !~ /^[0-9]+$/ {exit 1} END {if (NR != 1) exit 1}' \
+    || fail 'Use a stable version such as 0.1.0.'
   case "$install_dir" in /*) ;; *) fail '--install-dir must be an absolute path' ;; esac
   case "$(uname -s)" in
     Darwin) platform=darwin ;;
@@ -68,13 +68,13 @@ main() {
   trap cleanup EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
-  work=$(mktemp -d "${TMPDIR:-/tmp}/openhack-install.XXXXXX")
-  name="openhack-$version-$platform-$arch"
+  work=$(mktemp -d "${TMPDIR:-/tmp}/redharness-install.XXXXXX")
+  name="redharness-$version-$platform-$arch"
   archive="$name.tar.gz"
-  base="https://github.com/openhackai/OpenHack/releases/download/v$version"
-  printf 'Downloading OpenHack %s for %s-%s…\n' "$version" "$platform" "$arch"
+  base="https://github.com/24jov/RedHarness/releases/download/v$version"
+  printf 'Downloading RedHarness %s for %s-%s…\n' "$version" "$platform" "$arch"
   download "$base/$archive?download=1" "$work/$archive" \
-    || fail "Could not download v$version for $platform-$arch. Check your connection and that this version is published at https://github.com/openhackai/OpenHack/releases. Draft releases are not installable."
+    || fail "Could not download v$version for $platform-$arch. Check your connection and that this version is published at https://github.com/24jov/RedHarness/releases. Draft releases are not installable."
   download "$base/$archive.sha256?download=1" "$work/checksum" || fail 'Could not download the release checksum; nothing was installed.'
   expected=$(awk -v file="$archive" 'NR == 1 && NF == 2 && $2 == file && length($1) == 64 && $1 !~ /[^0-9a-f]/ {hash=$1} END {if(NR != 1 || hash == "") exit 1; print hash}' "$work/checksum") \
     || fail 'Invalid release checksum file; nothing was installed.'
@@ -83,16 +83,16 @@ main() {
   actual=${actual%% *}
   [ "$actual" = "$expected" ] || fail 'Checksum mismatch; nothing was installed.'
   # Stream only known members to files we create. Never extract archive paths to disk.
-  tar -xOzf "$work/$archive" "$name/openhack" > "$work/openhack" \
+  tar -xOzf "$work/$archive" "$name/redharness" > "$work/redharness" \
     || fail 'The release archive is missing the executable.'
-  [ -s "$work/openhack" ] || fail 'The release executable is empty.'
+  [ -s "$work/redharness" ] || fail 'The release executable is empty.'
   for notice in LICENSE THIRD_PARTY_NOTICES.md BUN-LICENSE.md FONT-LICENSE.txt DEPENDENCY-LICENSES.txt; do
     tar -xOzf "$work/$archive" "$name/$notice" > "$work/$notice" \
       || fail "The release archive is missing $notice."
   done
   mkdir -p "$install_dir"
-  [ ! -d "$install_dir/openhack" ] || fail 'The destination openhack is a directory.'
-  notices="$install_dir/openhack-licenses"
+  [ ! -d "$install_dir/redharness" ] || fail 'The destination redharness is a directory.'
+  notices="$install_dir/redharness-licenses"
   [ ! -L "$notices" ] || fail 'The license directory must not be a symlink.'
   mkdir -p "$notices"
   for notice in LICENSE THIRD_PARTY_NOTICES.md BUN-LICENSE.md FONT-LICENSE.txt DEPENDENCY-LICENSES.txt; do
@@ -100,20 +100,20 @@ main() {
     mv -f "$work/$notice" "$notices/$notice"
   done
   # Stage on the destination filesystem, then replace atomically (safe for upgrades).
-  pending=$(mktemp "$install_dir/.openhack.XXXXXX")
-  cat "$work/openhack" > "$pending"
+  pending=$(mktemp "$install_dir/.redharness.XXXXXX")
+  cat "$work/redharness" > "$pending"
   chmod 755 "$pending"
-  mv -f "$pending" "$install_dir/openhack"
+  mv -f "$pending" "$install_dir/redharness"
   pending=
-  printf 'Installed OpenHack %s to %s/openhack\n' "$version" "$install_dir"
+  printf 'Installed RedHarness %s to %s/redharness\n' "$version" "$install_dir"
   case ":${PATH:-}:" in
-    *:"$install_dir":*) printf 'Run: openhack\n' ;;
-    *) printf 'Add this directory to your PATH: %s\nThen run: openhack\n' "$install_dir"
+    *:"$install_dir":*) printf 'Run: redharness\n' ;;
+    *) printf 'Add this directory to your PATH: %s\nThen run: redharness\n' "$install_dir"
        if [ "$install_dir" = "$HOME/.local/bin" ]; then
          printf '%s\n' 'For this terminal: export PATH="$HOME/.local/bin:$PATH"'
        fi ;;
   esac
-  printf '%s\n' 'License notices are in openhack-licenses beside the executable.'
+  printf '%s\n' 'License notices are in redharness-licenses beside the executable.'
   printf '%s\n' 'If upgrading, stop and restart the existing dashboard to use the new version.'
   docker_note
 }

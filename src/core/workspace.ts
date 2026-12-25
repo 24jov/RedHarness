@@ -17,13 +17,13 @@ import { settingsSchema, settingsPatchSchema, startScanSchema, triagePatchSchema
 import { readCredentials, effectiveCredentials, saveCredential, removeCredential as deleteSavedCredential, type ApiCredentials, type CredentialProvider } from "./credentials";
 import { LocalChats } from "./chats";
 import { LocalPentests, type PentestModel, type PentestsOptions } from "../harnesses/pentest/pentests";
-import { OpenHackAccount, type AccountOptions } from "./account";
+import { RedHarnessAccount, type AccountOptions } from "./account";
 
-/** Sign-in with OpenHack and its pentest mailbox stay hidden until OPENHACK_ACCOUNT=1: the hosted side is not live yet. */
-/** Only a settings file that is not readable JSON stops OpenHack; the message says which file and both ways out. */
-const invalidSettings = (home: string) => `Saved OpenHack settings are invalid. Fix ${join(home, "settings.json")}, or delete it to start again with the default settings.`;
+/** Sign-in with RedHarness and its pentest mailbox stay hidden until REDHARNESS_ACCOUNT=1: the hosted side is not live yet. */
+/** Only a settings file that is not readable JSON stops RedHarness; the message says which file and both ways out. */
+const invalidSettings = (home: string) => `Saved RedHarness settings are invalid. Fix ${join(home, "settings.json")}, or delete it to start again with the default settings.`;
 export function accountEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.OPENHACK_ACCOUNT?.trim() === "1";
+  return env.REDHARNESS_ACCOUNT?.trim() === "1";
 }
 import type { ChatAsk } from "../shared/chat";
 import { atomicJson, dataHome, isMissing, privateDirectory, processLock, readRegular, regularDirectory } from "./files";
@@ -37,7 +37,7 @@ export interface WorkspaceOptions {
   checkEndpointKey?: typeof checkEndpointKey;
   /** Overrides for the pentest harness (tests use a fake harness). */
   pentests?: Partial<Omit<PentestsOptions, "home">>;
-  /** Overrides for the OpenHack account (tests use a fake app). Giving them turns the account on. */
+  /** Overrides for the RedHarness account (tests use a fake app). Giving them turns the account on. */
   account?: Omit<AccountOptions, "home">;
   /** Scan-limit overrides merged over the computed limits; tests use it to shorten retry delays. */
   limitsOverride?: Partial<ScanLimits>;
@@ -62,9 +62,9 @@ export class LocalWorkspace {
   private readonly chats: LocalChats;
   /** Pentests run the Python pentest harness; they use the OpenAI API key and OpenAI model from settings. */
   readonly pentests: LocalPentests;
-  /** The optional OpenHack sign-in; it only unlocks hosted extras such as pentest inbox addresses. */
-  /** The optional OpenHack account: off unless OPENHACK_ACCOUNT=1 (its hosted mailbox is not live yet). */
-  readonly account?: OpenHackAccount;
+  /** The optional RedHarness sign-in; it only unlocks hosted extras such as pentest inbox addresses. */
+  /** The optional RedHarness account: off unless REDHARNESS_ACCOUNT=1 (its hosted mailbox is not live yet). */
+  readonly account?: RedHarnessAccount;
 
   constructor(options: WorkspaceOptions = {}) {
     this.home = dataHome(options.home);
@@ -73,7 +73,7 @@ export class LocalWorkspace {
     this.limitsOverride = options.limitsOverride;
     this.modelLister = options.listModels ?? listProviderModels;
     this.checkEndpointKey = options.checkEndpointKey ?? (options.listModels ? undefined : checkEndpointKey);
-    if (options.account || accountEnabled()) this.account = new OpenHackAccount({ home: this.home, ...options.account });
+    if (options.account || accountEnabled()) this.account = new RedHarnessAccount({ home: this.home, ...options.account });
     const account = this.account;
     this.pentests = new LocalPentests({
       home: this.home,
@@ -190,7 +190,7 @@ export class LocalWorkspace {
     if (provider === "openai") {
       // Opt-in for organizations approved for OpenAI's Daybreak program (e.g. daybreak_blue): an explicit
       // program fails for organizations without it, so it is never sent unless this is set.
-      const program = process.env.OPENHACK_OPENAI_CYBER_PROGRAM?.trim();
+      const program = process.env.REDHARNESS_OPENAI_CYBER_PROGRAM?.trim();
       const accessProgram = program && /^[a-z_]{1,40}$/.test(program) ? program : undefined;
       return {ok: true, label: "the OpenAI API", ref: provider, model, api: "responses", key: credentials.openai!, reasoningEffort: "high", ...(accessProgram ? {accessProgram} : {})};
     }
@@ -253,7 +253,7 @@ export class LocalWorkspace {
     }
     // A settings file from another version can hold a setting this one does not know, or a value outside
     // today's limits. Each setting is read on its own: one that does not fit is left out and its default
-    // used, so an old file never stops OpenHack from starting.
+    // used, so an old file never stops RedHarness from starting.
     const saved: z.infer<typeof settingsPatchSchema> = {};
     const ignored: string[] = [];
     const fields = settingsPatchSchema.shape as Record<string, z.ZodType>;
@@ -267,7 +267,7 @@ export class LocalWorkspace {
     // instead of being handed to the default provider.
     if (ignored.includes("provider")) delete saved.model;
     // Settings saved before the scan limits existed carry the old default of 4 agents, written by
-    // OpenHack rather than chosen: they move to the new ceiling.
+    // RedHarness rather than chosen: they move to the new ceiling.
     if (saved.maxScanUsd === undefined && saved.workers === 4) saved.workers = 32;
     const build = (from: z.infer<typeof settingsPatchSchema>) => {
       const provider: ProviderRef = from.provider ?? "openai";
@@ -296,11 +296,11 @@ export class LocalWorkspace {
     const fresh = keys.filter(key => !this.warnedSettings.has(key));
     if (!fresh.length) return;
     for (const key of fresh) this.warnedSettings.add(key);
-    // Only OpenHack's own setting names are printed. A name it does not know is the file's content, so it is counted, not shown.
+    // Only RedHarness's own setting names are printed. A name it does not know is the file's content, so it is counted, not shown.
     const known = fresh.filter(key => key in settingsPatchSchema.shape);
     const unknown = fresh.length - known.length;
     const parts = [...(known.length ? [`could not use the saved ${known.join(", ")} and used the default`] : []), ...(unknown ? [`left out ${unknown} saved setting${unknown === 1 ? "" : "s"} this version does not have`] : [])];
-    console.error(`OpenHack ${parts.join(", and ")}. Check Settings.`);
+    console.error(`RedHarness ${parts.join(", and ")}. Check Settings.`);
   }
   async getSettings(): Promise<SettingsView> { return this.settingsView(await this.getConfiguration()); }
   async updateSettings(patch: z.infer<typeof settingsPatchSchema>): Promise<SettingsView> {
@@ -417,7 +417,7 @@ export class LocalWorkspace {
       if (this.closing) throw new Error("The scanner is shutting down.");
       const root = await realpath(resolve(valid.path)).catch((error: NodeJS.ErrnoException) => {
         if (error.code === "ENOENT" || error.code === "ENOTDIR") throw new Error(`No folder at ${valid.path}.`);
-        if (error.code === "EACCES" || error.code === "EPERM") throw new Error(`OpenHack can't read ${valid.path}.`);
+        if (error.code === "EACCES" || error.code === "EPERM") throw new Error(`RedHarness can't read ${valid.path}.`);
         throw error;
       });
       if (!(await stat(root)).isDirectory()) throw new Error("Scan path must be a directory.");
