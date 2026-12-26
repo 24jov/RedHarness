@@ -17,6 +17,12 @@ test("engagement input takes an optional validator model, off by default", () =>
   expect(() => engagementInputSchema.parse({ ...base, validationModel: "claude-test" })).toThrow();
 });
 
+test("the adversarial disprover pass is on by default and can be turned off", () => {
+  expect(engagementInputSchema.parse(base).disprove).toBe(true);
+  expect(engagementInputSchema.parse({ ...base, disprove: false }).disprove).toBe(false);
+  expect(() => engagementInputSchema.parse({ ...base, disprove: "yes" })).toThrow();
+});
+
 test("a validator is refused when it names the tester's own model through another provider", () => {
   expect(validatorError({ provider: "openai", name: "gpt-test" }, { provider: "anthropic", name: " GPT-TEST " })).toContain("different model");
   expect(validatorError({ provider: "openai", name: "gpt-test" }, { provider: "anthropic", name: "claude-test" })).toBeUndefined();

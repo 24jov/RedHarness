@@ -54,6 +54,17 @@ A pentest may name a second, independent validator model (`validation_model` in 
 - Closures of both clients share one spend limit: the swarm guards and the final-stage `SpendGuard`s count the other role's spend before every request.
 - Tests: `engine/tests/test_cross_model.py` (role routing, per-role usage/cost, shared budget, worker runs) and `tests/cross-model.test.ts` plus the validator launch cases in `tests/harnesses/pentest/pentests.test.ts`.
 
+## Adversarial disprover pass
+
+`src/harnesses/pentest/engine/src/ph4/disprove.py`. After replay confirms a finding (or whenever validation is off), a fresh agent with the bash tool and no memory of the run is told to assume the finding is a false positive and try to disprove it with fresh requests (public data, same account/tenant, seeded or static data, intended behaviour, echoed values, session artifacts). It returns `upheld`, `disproved` or `inconclusive` plus a reason and evidence; it never rewrites a finding.
+
+- **Only `disproved` rejects.** `disposition()` sends a finding with `disprover.verdict == "disproved"` to `rejected` even when replay confirmed it (`validation` stays `validated`). No proof is written for a disproved finding. `upheld` and `inconclusive` keep it; a failed, unreadable or timed-out check is `inconclusive` (fail-open: the disprover never loses a finding).
+- **Which model.** It runs on the validator model and client (`validator_config` / `validator_client`, or the tester's own when no validator is set), inside the validator `SpendGuard`, under the same time and spend budget. Its usage counts as the validator role.
+- **Where it runs.** In workers runs (`process()`): validate → disprove → prove → settle. In the single-tester / final stage: validate pool → disprove pool (up to 3 at once) → prove pool. Disproved findings skip proof in both.
+- **On by default in the app:** `engagement.disprove` defaults to `true` in the app schema and to `false` in the raw engine (`engagement.py`), so direct engine engagements opt in (`"disprove": true`); the app sends its saved value. Toggle: PentestForm → Rules → "Adversarial disprover pass".
+- **Record:** each checked entry carries `disprover: {verdict, reason, evidence}`; the report carries `disprover: {checked, upheld, disproved, inconclusive}`; events emit `disprover` (`verdict`, `title`); transcript lines are `disprover_command`, `disprover_verdict`, `disprover_error` (the TS `buildTrace` maps them into the validation stage, with agent labels "disprover" in service mode). `report.md` lists disproved findings under "Disproved by the adversarial check" with evidence.
+- **Tests:** `engine/tests/test_disprove.py` (parse/flag, cross-model routing & usage, fail-open unreadable check, workers path with proof skipping) and the schema/launch cases in `tests/cross-model.test.ts` and `tests/harnesses/pentest/pentests.test.ts`.
+
 ## CLI and UI contract
 
 - `redharness` opens the local dashboard, starting it in the background when needed.

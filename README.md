@@ -4,7 +4,7 @@
 
 RedHarness is a fork of [OpenHack](https://github.com/openhackai/OpenHack) (AGPL-3.0-only), focused on deeper, evidence-first pentesting. Scans, findings, notes and configuration stay on your machine in `~/.redharness`; the AI provider you choose processes the source excerpts or requests each review needs.
 
-> **Status:** v0.4.0 adds **cross-model validation** to the rebranded OpenHack v2.1.1 base: a pentest can name a second, independent model to review and replay its findings. Windows builds are published on Releases; the rest of the [Roadmap](#roadmap) is what comes next.
+> **Status:** v0.5.0 adds the **adversarial disprover**: after replay confirms a pentest finding, a fresh agent tries to invalidate it with fresh requests before it is reported. It also includes cross-model validation (v0.4.0) on the rebranded OpenHack v2.1.1 base. Windows builds are published on Releases; the rest of the [Roadmap](#roadmap) is what comes next.
 
 ## Why a fork?
 
@@ -109,6 +109,8 @@ The engine maps the app, tests it, has each finding independently replayed, and 
 
 **Cross-model validation (optional).** In the New pentest wizard's **Model** step — or a pentest's **Settings** — choose an **Independent validator**: a different model, ideally from another provider or model family. The validator then runs the second-look review (merging duplicates and dropping unsupported claims), matches findings against issues on record, and performs the independent replay that confirms or rejects each finding and assigns its severity and CWE. The tester still maps, tests and writes the proof-of-concept scripts, which the harness verifies mechanically. A validator that names the tester's own model is refused. Reports show both models, and token usage and estimated cost are kept per role at each model's prices; if either model has no known price, the run's cost is shown as unknown.
 
+**Adversarial disprover pass (on by default).** A finding being confirmed by replay is not the end of the line: a fresh **disprover** agent is told to assume the finding is a false positive and its only job is to prove that with fresh requests. It tests the benign explanations — data that is public anyway, a response that really belongs to the tester's own account or tenant, seeded or static data, intended behaviour, echoed values, session artifacts — and returns `upheld`, `disproved` or `inconclusive`. Only `disproved` removes a finding: it moves to the rejected list with the disprover's reason and decisive request/response evidence, and no proof-of-concept script is wasted on it. `upheld` keeps the finding (the report records that the check was tried), and `inconclusive` or any disprover failure keeps it too (fail-open). When an independent validator is chosen, the disprover runs on the validator model, so the tester never judges its own findings. The pass shares the run's spend limit and time budget, and the report counts checked / upheld / disproved / inconclusive. Turn it off per pentest in Settings → Rules (or with `disprove: false` in the engagement).
+
 What a pentest needs:
 - **Docker**, running (Docker Desktop, OrbStack, Colima or a Docker CLI). The engine, sandbox and proxy images are built locally on first use when no published digest is available.
 - **A model from OpenAI, Anthropic (via its OpenAI-compatible endpoint), Morph, Silk Compute or an OpenAI-compatible endpoint.**
@@ -193,6 +195,7 @@ PYTHONPATH=src .venv/bin/python -m pytest
 **Shipped**
 - [x] **v0.3.0** — Rebrand, own workspace/CLI/identity, own release key, telemetry opt-in, Pro upsell removed; Windows-only CI with signed zip releases
 - [x] **v0.4.0** — Cross-model validation: review and independent replay on a second model, with token usage and estimated cost kept per role
+- [x] **v0.5.0** — Adversarial disprover pass: a fresh agent tries to invalidate every confirmed finding before it is reported; disproved findings leave the findings list with their evidence
 
 **Next — deeper pentests**
 - [ ] Validator agreement view: flag findings where tester and validator disagree, and a second validator for proof write-ups if wanted

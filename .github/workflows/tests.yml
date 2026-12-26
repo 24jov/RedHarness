@@ -26,3 +26,22 @@ jobs:
         run: bun run test:package
       - name: Audit dependencies
         run: bun audit
+
+  engine:
+    name: Pentest engine (pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: src/harnesses/pentest/engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the engine and its test dependencies
+        run: pip install -e ".[test]"
+      - name: Run the engine tests
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q
