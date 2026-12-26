@@ -30,7 +30,7 @@ served from `24jov/RedHarness` GitHub releases. In-app updating is wired for mac
 3. Tag and push:
 
    ```sh
-   git tag v0.5.0
+   git tag v0.6.0
    git push origin main --tags
    ```
 

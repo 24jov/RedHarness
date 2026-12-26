@@ -18,7 +18,9 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--panel);
+  background: var(--th-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 /* ---------- Left pane ---------- */

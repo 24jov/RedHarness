@@ -85,13 +85,15 @@ const NAV_ITEMS = [
 ] as const;
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
+/** The new "alabaster" look is light by default, so it gets its own key: an earlier saved "dark" does not hide it. */
+const THEME_KEY = "redharness-theme-v2";
 /** The saved theme choice; "system" follows the OS (company/app account menu). */
 function readTheme(): ThemeChoice {
   try {
-    const saved = localStorage.getItem("redharness-theme");
-    return saved === "light" || saved === "system" ? saved : "dark";
+    const saved = localStorage.getItem(THEME_KEY);
+    return saved === "light" || saved === "system" || saved === "dark" ? saved : "light";
   } catch {
-    return "dark";
+    return "light";
   }
 }
 function useResolvedTheme(choice: ThemeChoice) {
@@ -258,7 +260,7 @@ export function App() {
   }, [resolvedTheme]);
   useEffect(() => {
     try {
-      localStorage.setItem("redharness-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
     } catch {}
   }, [theme]);
   // An unknown hash route gets the full-page 404, matching the app.

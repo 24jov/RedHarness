@@ -4,7 +4,7 @@
 
 RedHarness is a fork of [OpenHack](https://github.com/openhackai/OpenHack) (AGPL-3.0-only), focused on deeper, evidence-first pentesting. Scans, findings, notes and configuration stay on your machine in `~/.redharness`; the AI provider you choose processes the source excerpts or requests each review needs.
 
-> **Status:** v0.5.0 adds the **adversarial disprover**: after replay confirms a pentest finding, a fresh agent tries to invalidate it with fresh requests before it is reported. It also includes cross-model validation (v0.4.0) on the rebranded OpenHack v2.1.1 base. Windows builds are published on Releases; the rest of the [Roadmap](#roadmap) is what comes next.
+> **Status:** v0.6.0 brings the **alabaster look**: a light, white-pearl gradient UI by default (ink-navy text, glassy sidebar and panels, a fine blue focus ring), made for RedHarness. It also includes the adversarial disprover (v0.5.0) and cross-model validation (v0.4.0) on the rebranded OpenHack v2.1.1 base. Windows builds are published on Releases; the rest of the [Roadmap](#roadmap) is what comes next.
 
 ## Why a fork?
 
@@ -196,6 +196,7 @@ PYTHONPATH=src .venv/bin/python -m pytest
 - [x] **v0.3.0** — Rebrand, own workspace/CLI/identity, own release key, telemetry opt-in, Pro upsell removed; Windows-only CI with signed zip releases
 - [x] **v0.4.0** — Cross-model validation: review and independent replay on a second model, with token usage and estimated cost kept per role
 - [x] **v0.5.0** — Adversarial disprover pass: a fresh agent tries to invalidate every confirmed finding before it is reported; disproved findings leave the findings list with their evidence
+- [x] **v0.6.0** — Alabaster UI: light white-gradient look by default, glassy sidebar and panels, white gradient cards, ink-navy text and buttons, optional dark sheen theme
 
 **Next — deeper pentests**
 - [ ] Validator agreement view: flag findings where tester and validator disagree, and a second validator for proof write-ups if wanted

@@ -105,19 +105,22 @@
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: var(--raised);
+  background: var(--card-gradient);
+  box-shadow: var(--shadow-card);
   cursor: text;
-  transition: border-color 120ms ease;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 :root[data-theme="dark"] .composer {
-  background: linear-gradient(180deg, #141414 0%, #0c0c0c 100%);
-  box-shadow: inset 0 1px 0 #ffffff0d, 0 8px 24px #00000066;
+  background: linear-gradient(180deg, #161b28 0%, #0c0f17 100%);
+  box-shadow: inset 0 1px 0 #ffffff0d, 0 10px 28px #00000066;
 }
 .composer:focus-within {
-  border-color: var(--line-3);
+  border-color: color-mix(in srgb, #7c93ff 55%, var(--line));
+  box-shadow: 0 0 0 4px rgb(124 147 255 / 13%), var(--shadow-card);
 }
 :root[data-theme="dark"] .composer:focus-within {
-  border-color: #2e2e2e;
+  border-color: #3a466b;
+  box-shadow: inset 0 1px 0 #ffffff0d, 0 0 0 4px rgb(120 145 255 / 10%), 0 8px 24px #00000066;
 }
 .composer-input {
   padding: 16px 18px 0;
@@ -517,8 +520,9 @@
   gap: 10px;
   padding: 14px 16px;
   border: 1px solid var(--line-3);
-  border-radius: 12px;
-  background: var(--raised);
+  border-radius: 14px;
+  background: var(--card-gradient);
+  box-shadow: var(--shadow-card);
 }
 .action-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .action-card-title { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--fg-menu); }
