@@ -43,6 +43,17 @@ These exist so a pentest is only run with permission and so a target's owner can
 
 Tests cover each of these (`engine/tests/test_marker.py`, `test_guardrails.py`, the engagement and proxy tests). Do not delete or loosen those tests to make a change pass.
 
+## Cross-model validation
+
+A pentest may name a second, independent validator model (`validation_model` in the engine engagement; `validationModel` in the app). When set:
+
+- The **validator** runs the second-look review (`review_findings`), the per-arrival dedupe in multi-worker runs (`duplicates`), issue-on-record matching (`match_findings`) and independent replay (`validate_finding`).
+- The **tester** still maps, tests and writes proof-of-concept scripts (`prove_finding`); the harness verifies each script mechanically.
+- The app refuses a validator that names the same model as the tester (compared case-insensitively by model ID, whatever provider serves it). The engine allows it for direct engine users and then behaves like the single-model path.
+- Tokens are tracked per role (`usage_by_role` in the report); `estimated_cost_usd` sums each role at its own prices. A role with no known price contributes $0 to the engine estimate and the app marks the run cost as unknown.
+- Closures of both clients share one spend limit: the swarm guards and the final-stage `SpendGuard`s count the other role's spend before every request.
+- Tests: `engine/tests/test_cross_model.py` (role routing, per-role usage/cost, shared budget, worker runs) and `tests/cross-model.test.ts` plus the validator launch cases in `tests/harnesses/pentest/pentests.test.ts`.
+
 ## CLI and UI contract
 
 - `redharness` opens the local dashboard, starting it in the background when needed.

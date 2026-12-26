@@ -4,7 +4,7 @@
 
 RedHarness is a fork of [OpenHack](https://github.com/openhackai/OpenHack) (AGPL-3.0-only), focused on deeper, evidence-first pentesting. Scans, findings, notes and configuration stay on your machine in `~/.redharness`; the AI provider you choose processes the source excerpts or requests each review needs.
 
-> **Status:** v0.3.0 is the rebranded OpenHack v2.1.1 codebase with its own identity, release signing key and updater target. The deeper-pentest features in the [Roadmap](#roadmap) are what comes next.
+> **Status:** v0.4.0 adds **cross-model validation** to the rebranded OpenHack v2.1.1 base: a pentest can name a second, independent model to review and replay its findings. Windows builds are published on Releases; the rest of the [Roadmap](#roadmap) is what comes next.
 
 ## Why a fork?
 
@@ -107,9 +107,11 @@ A pentest tests a running web app from the outside, as an attacker would, inside
 
 The engine maps the app, tests it, has each finding independently replayed, and for each surviving finding writes and runs a proof-of-concept script twice: plain (must prove the attack) and `control` (must fail). Findings whose script passes both runs are reported as proven, with the script and both outputs.
 
+**Cross-model validation (optional).** In the New pentest wizard's **Model** step — or a pentest's **Settings** — choose an **Independent validator**: a different model, ideally from another provider or model family. The validator then runs the second-look review (merging duplicates and dropping unsupported claims), matches findings against issues on record, and performs the independent replay that confirms or rejects each finding and assigns its severity and CWE. The tester still maps, tests and writes the proof-of-concept scripts, which the harness verifies mechanically. A validator that names the tester's own model is refused. Reports show both models, and token usage and estimated cost are kept per role at each model's prices; if either model has no known price, the run's cost is shown as unknown.
+
 What a pentest needs:
 - **Docker**, running (Docker Desktop, OrbStack, Colima or a Docker CLI). The engine, sandbox and proxy images are built locally on first use when no published digest is available.
-- **A model from OpenAI, Morph, Silk Compute or an OpenAI-compatible endpoint.**
+- **A model from OpenAI, Anthropic (via its OpenAI-compatible endpoint), Morph, Silk Compute or an OpenAI-compatible endpoint.**
 - **Authorization** — an engagement cannot be saved or run without a confirmed authorization and a named authorizer. Only test systems you are authorized to test.
 
 Each engagement sets its own time and spend limits and request pacing. Test-account passwords stay in the engagement file, are never returned by the dashboard API, and reach only the engine container. Non-destructive mode is the default.
@@ -188,19 +190,19 @@ PYTHONPATH=src .venv/bin/python -m pytest
 
 ## Roadmap
 
-**v0.3.0 — Launch-ready**
-- [x] Rebrand, own workspace/CLI/identity, own release key, telemetry opt-in, Pro upsell removed
-- [ ] Publish first signed release + install script + release workflow
-- [ ] Pentests on Anthropic, Codex/Claude Code logins and AWS Bedrock (today: OpenAI-compatible APIs only)
-- [ ] Carry upstream hardening fixes: strict scope enforcement, retest loop, wildcard+port scopes, rootless Docker, credential redaction, wizard scroll/scope bugs
+**Shipped**
+- [x] **v0.3.0** — Rebrand, own workspace/CLI/identity, own release key, telemetry opt-in, Pro upsell removed; Windows-only CI with signed zip releases
+- [x] **v0.4.0** — Cross-model validation: review and independent replay on a second model, with token usage and estimated cost kept per role
 
-**v0.2 — Deeper pentests**
-- [ ] Cross-model validation: review/replay on a different model family, with agreement shown per finding
+**Next — deeper pentests**
+- [ ] Validator agreement view: flag findings where tester and validator disagree, and a second validator for proof write-ups if wanted
 - [ ] Self-contained email/TOTP signup flows: local mailbox in the pentest network, code/link extraction, TOTP seeds
 - [ ] "Verify with pentest": turn validated source findings into pentest leads and route hints (gray box)
 - [ ] Headless pentest CLI for CI and scheduled runs
+- [ ] Carry upstream hardening fixes: strict scope enforcement, retest loop, wildcard+port scopes, rootless Docker, credential redaction, wizard scroll/scope bugs
+- [ ] Pentests on Codex/Claude Code logins, AWS Bedrock and custom API headers
 
-**v0.3 — Proof that stays proven**
+**Later — proof that stays proven**
 - [ ] One-click retest: replay previous PoCs after a deploy; per-finding lifecycle (open → fixed → verified, regressed)
 - [ ] Engagement report export (HTML/PDF/Markdown): authorization record, scope, methodology, PoC outputs, retest status
 - [ ] Public benchmark suite run on each release
