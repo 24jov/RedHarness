@@ -26,16 +26,9 @@
   flex-direction: column;
 }
 .settings-card {
-  padding: 24px 28px;
-  margin-top: 14px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--card-gradient);
-  box-shadow: var(--shadow-card);
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
   scroll-margin-top: 0;
-}
-.settings-card:first-child {
-  margin-top: 0;
 }
 .settings-card-header {
   display: flex;
@@ -165,9 +158,9 @@
     padding: 0 16px;
   }
 }
-/* The first section sits right under the tabs, as the first card. */
+/* The first section sits right under the tabs, without a divider. */
 .settings-card:first-child {
-  border-top: 1px solid var(--line);
+  border-top: 0;
 }
 /* The rule runs edge to edge; the tabs themselves start where the title does. */
 @media (min-width: 1700px) {
@@ -188,7 +181,7 @@
 }
 .settings-tabs a[aria-current="page"] {
   color: var(--fg);
-  border-bottom-color: var(--fg);
+  border-bottom-color: var(--accent-red-bright);
 }
 @media (hover: hover) {
   .settings-tabs a:not([aria-current="page"]):hover {

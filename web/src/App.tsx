@@ -85,15 +85,15 @@ const NAV_ITEMS = [
 ] as const;
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
-/** The new "alabaster" look is light by default, so it gets its own key: an earlier saved "dark" does not hide it. */
-const THEME_KEY = "redharness-theme-v2";
+/** Red Harness is dark by default. Its own key keeps an earlier saved light choice from hiding that. */
+const THEME_KEY = "redharness-theme-v3";
 /** The saved theme choice; "system" follows the OS (company/app account menu). */
 function readTheme(): ThemeChoice {
   try {
     const saved = localStorage.getItem(THEME_KEY);
-    return saved === "light" || saved === "system" || saved === "dark" ? saved : "light";
+    return saved === "light" || saved === "system" || saved === "dark" ? saved : "dark";
   } catch {
-    return "light";
+    return "dark";
   }
 }
 function useResolvedTheme(choice: ThemeChoice) {
