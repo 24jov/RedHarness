@@ -54,7 +54,16 @@ export async function atomicJson(path: string, value: unknown, options: { durabl
   try {
     try { await handle.writeFile(content); if (options.durable) await handle.sync(); }
     finally { await handle.close(); }
-    await rename(temp, path);
+    // On Windows, renaming over a file another process is reading (or a virus scanner holds) can fail
+    // transiently with EPERM/EACCES/EBUSY. Retry briefly before giving up.
+    for (let attempt = 0; ; attempt++) {
+      try { await rename(temp, path); break; }
+      catch (error) {
+        const code = (error as NodeJS.ErrnoException | undefined)?.code;
+        if (attempt >= 8 || (code !== "EPERM" && code !== "EACCES" && code !== "EBUSY")) throw error;
+        await new Promise(resolve => setTimeout(resolve, 8 * (attempt + 1)));
+      }
+    }
     if (options.durable) await syncDirectory(dirname(path));
   } finally { await unlink(temp).catch(() => {}); }
 }

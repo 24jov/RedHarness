@@ -127,6 +127,10 @@ export class LocalChats {
   async decide(id: string, actionId: string, input: unknown): Promise<Chat> {
     const { decision } = chatDecisionSchema.parse(input);
     idSchema.parse(id);
+    // A card can be clicked the instant its answer is saved, before the run's cleanup has removed it from
+    // `running`. Give a finishing answer a moment to settle so that click is not refused as too early.
+    const active = this.running.get(id);
+    if (active) await Promise.race([active.done.catch(() => {}), new Promise(resolve => setTimeout(resolve, 100))]);
     if (this.running.has(id)) throw new Error("Wait for the answer to finish, then run the action.");
     if (this.deciding.has(id)) throw new Error("An action in this chat is already running.");
     this.deciding.add(id);
