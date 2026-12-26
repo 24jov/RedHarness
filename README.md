@@ -40,7 +40,7 @@ bun link
 redharness
 ```
 
-Standalone executables build with `bun run build:standalone` (`dist/redharness` or `dist/redharness.exe`). Prebuilt release downloads and the install script are wired up but no public release has been published yet.
+Standalone executables build with `bun run build:standalone` (`dist/redharness` or `dist/redharness.exe`). Releases currently publish **Windows** zip archives (`windows-x64`, `windows-arm64`) with SHA-256 checksums and signatures; download one from [Releases](https://github.com/24jov/RedHarness/releases), unzip it and run `redharness.exe`. CI is Windows-only for now.
 
 The first launch walks you through connecting a provider, choosing a model, choosing a project and starting a scan.
 
@@ -144,22 +144,27 @@ The update check asks GitHub for the newest RedHarness release a few times a day
 
 ## Updating and releases
 
-Standalone builds update themselves from this repository's GitHub releases:
+Releases are **Windows-only** while RedHarness is Windows-first. Each GitHub release carries
+`redharness-<version>-windows-x64.zip` and `redharness-<version>-windows-arm64.zip`, their
+`.sha256` checksums and Ed25519 `.sig` signatures. Download, unzip and run `redharness.exe`.
 
-```sh
-redharness update          # download, verify SHA-256 + Ed25519 signature, install
-redharness update check
+The in-app updater (`redharness update`, `redharness update check`) is wired for macOS/Linux
+archives and will report no download for Windows until it learns to replace a running Windows
+executable; update Windows copies by unzipping the new release. Every release archive is signed
+with RedHarness's release key; the public half is `RELEASE_KEYS` in `src/core/updates.ts` and
+the private key is not in the repository. For maintainers:
+
+```powershell
+bun run build:standalone --target=bun-windows-x64
+bun run package:standalone bun-windows-x64
+$env:REDHARNESS_RELEASE_KEY_FILE = "$env:USERPROFILE\.redharness\release-key.pem"
+bun run sign:release
 ```
 
-Every release archive is signed with RedHarness's release key; the public half is `RELEASE_KEYS` in `src/core/updates.ts`. The private key is not in the repository. For maintainers:
-
-```sh
-bun run build:all
-bun run package:standalone --all
-REDHARNESS_RELEASE_KEY_FILE=~/.redharness/release-key.pem bun run sign:release
-```
-
-The local private key for this fork is at `~/.redharness/release-key.pem` (see `docs/RELEASING.md`). Rotate by adding the new public key one release before signing with it. A copy running from source is updated with `git`; there is no release download for Windows yet.
+The local private key for this fork is at `~/.redharness/release-key.pem` (see
+`docs/RELEASING.md`). Rotate by adding the new public key one release before signing with it.
+A copy running from source is updated with `git`. The `install.sh` script is kept for future
+macOS/Linux releases and has no RedHarness release to download yet.
 
 ## Development
 

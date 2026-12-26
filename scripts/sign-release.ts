@@ -10,7 +10,8 @@ const keyFile = process.env.REDHARNESS_RELEASE_KEY_FILE;
 if (!keyFile) throw new Error("Set REDHARNESS_RELEASE_KEY_FILE to the release signing key (a PEM file).");
 const key = createPrivateKey(await readFile(keyFile));
 const folder = join(import.meta.dir, "..", "dist", "releases");
-const archives = (await readdir(folder)).filter(name => name.startsWith(`redharness-${version}-`) && name.endsWith(".tar.gz")).sort();
+// tar.gz targets (macOS, Linux) and the Windows zip are both signed.
+const archives = (await readdir(folder)).filter(name => name.startsWith(`redharness-${version}-`) && (name.endsWith(".tar.gz") || name.endsWith(".zip"))).sort();
 if (!archives.length) throw new Error(`No release archives for ${version} in dist/releases. Run bun run package:standalone first.`);
 for (const archive of archives) {
   const sha256 = createHash("sha256").update(await readFile(join(folder, archive))).digest("hex");
