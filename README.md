@@ -4,7 +4,7 @@
 
 RedHarness is a fork of [OpenHack](https://github.com/openhackai/OpenHack) (AGPL-3.0-only), focused on deeper, evidence-first pentesting. Scans, findings, notes and configuration stay on your machine in `~/.redharness`; the AI provider you choose processes the source excerpts or requests each review needs.
 
-> **Status:** v0.7.0 introduces the **Red Harness** look: a matte-charcoal dark UI with elevated slate surfaces, crimson accents, thin red accent borders and crisp off-white typography — dark by default, minimal, developer-grade. It builds on the adversarial disprover (v0.5.0) and cross-model validation (v0.4.0) in the rebranded OpenHack v2.1.1 base. Windows builds are published on Releases; the rest of the [Roadmap](#roadmap) is what comes next.
+> **Status:** v0.8.0 redesigns the dashboard into the RedHarness **operator console**: dual-rail navigation with a contextual sidebar, a top utility bar (scope, model health, notifications, activity), the Operator Overview home (target/scope, progress & risk gauges, findings distribution, live activity chart, recent runs + agent queue), a docked command composer with quick actions and mode chip, an activity/log drawer, and inline execution cards. It keeps the adversarial disprover (v0.5.0), cross-model validation (v0.4.0) and the Red Harness dark theme (v0.7.0). Windows builds are published on Releases; the rest of the [Roadmap](#roadmap) is what comes next.
 
 ## Why a fork?
 
@@ -198,6 +198,7 @@ PYTHONPATH=src .venv/bin/python -m pytest
 - [x] **v0.5.0** — Adversarial disprover pass: a fresh agent tries to invalidate every confirmed finding before it is reported; disproved findings leave the findings list with their evidence
 - [x] **v0.6.0** — Brief "alabaster" light look
 - [x] **v0.7.0** — Red Harness dark theme (default): matte charcoal `#0a0a0c` with a soft top sheen, elevated slate surfaces, crimson primary actions and focus accents, thin red accent borders on frames, active items and trace blocks; optional light variant
+- [x] **v0.8.0** — Operator console redesign: layered matte palette (`#0b0c0e` canvas, `#111214` rail, `#141619` panels, `#1b1e23` inputs), dual-rail navigation + context sidebar, breadcrumb/utility topbar, Operator Overview home (target/scope, gauges, findings distribution, live activity chart, recent runs & agent queue), docked composer with quick actions and mode chip, right-side activity/log drawer, inline execution cards, monospaced tabular data
 
 **Next — deeper pentests**
 - [ ] Validator agreement view: flag findings where tester and validator disagree, and a second validator for proof write-ups if wanted

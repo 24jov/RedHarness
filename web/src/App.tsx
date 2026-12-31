@@ -1,11 +1,9 @@
-import { Button } from "./components/controls/Button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PanelLeftClose, PanelLeftOpen, Search } from "./components/nucleo-icons";
-import { GlobalShortcuts, MOD, NAV_SHORTCUT_LETTERS, ShortcutHint, isMac } from "./components/Shortcuts";
+import { GlobalShortcuts, NAV_SHORTCUT_LETTERS } from "./components/Shortcuts";
 import { FindPalette } from "./components/FindPalette";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { NotFoundPage } from "./components/StatusPage";
-import { SidebarLinks, type ThemeChoice } from "./components/SidebarMenu";
+import type { ThemeChoice } from "./components/SidebarMenu";
 import type {
   FindingRecord,
   FindingsResponse,
@@ -14,21 +12,26 @@ import type {
   SettingsResponse,
 } from "../../src/shared/contracts";
 import type { PentestFindingRecord, PentestFindingsResponse } from "../../src/shared/pentest";
+import { providerLabel } from "../../src/shared/providers";
 import { request, errorMessage } from "./api";
 import { EndpointsProvider, type EndpointInfo } from "./components/provider-icons";
-import { GoldGroundMark, ErrorBanner, RedHarnessLogo } from "./components/ui";
+import { ErrorBanner } from "./components/ui";
 import {
-  IconNavOverview,
-  IconNavPentests,
-  IconNavProjects,
-  IconNavScans,
-  IconNavSettings,
-  IconNavShield,
-} from "./components/nav-icons";
+  ActivityDrawer,
+  ContextSidebar,
+  ConsoleRail,
+  Topbar,
+  buildActivityFeed,
+  type ConsoleCounts,
+  type ContextItem,
+  type ScopeTarget,
+  type TopbarAlert,
+  type TopbarModel,
+} from "./components/ConsoleChrome";
 import { ScansPage } from "./pages/ScansPage";
 import { NewScanPage } from "./pages/NewScanPage";
 import { FindingsPage } from "./pages/FindingsPage";
-import { SettingsPage } from "./pages/SettingsPage";
+import { SettingsPage, SETTINGS_TABS } from "./pages/SettingsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { HomePage } from "./pages/HomePage";
 import { ProjectsPage } from "./pages/ProjectsPage";
@@ -74,15 +77,115 @@ export function navigate(page: Page, id?: string, sub?: string) {
 }
 export { replaceRoute };
 
-const NAV_ITEMS = [
-  { page: "home", label: "RedHarness Assistant", Icon: GoldGroundMark },
-  { page: "dashboard", label: "Dashboard", Icon: IconNavOverview },
-  { page: "scans", label: "Scans", Icon: IconNavScans },
-  { page: "findings", label: "Findings", Icon: IconNavShield },
-  { page: "pentests", label: "Pentests", Icon: IconNavPentests },
-  { page: "projects", label: "Projects", Icon: IconNavProjects },
-  { page: "settings", label: "Settings", Icon: IconNavSettings },
-] as const;
+const PAGE_LABELS: Record<Page, string> = {
+  home: "Assistant",
+  dashboard: "Dashboard",
+  scans: "Scans",
+  findings: "Findings",
+  pentests: "Pentests",
+  projects: "Projects",
+  settings: "Settings",
+};
+
+/** A finding counts as open unless it was resolved or dismissed. */
+function isOpenFinding(finding: { status?: string }): boolean {
+  return finding.status !== "resolved" && finding.status !== "dismissed";
+}
+
+/** Sub-views for the secondary context sidebar of the active workspace, with live count badges. */
+function contextFor(
+  page: Page,
+  route: { id?: string; sub?: string; extra?: string; more: string[] },
+  counts: ConsoleCounts,
+  hash: string,
+): { title: string; subtitle: string; items: ContextItem[] } {
+  const current = hash || "#/";
+  const path = current.split("?")[0] ?? "#/";
+  const withQuery = (href: string) => current === href;
+  const baseActive = (href: string) => path === href || path.startsWith(`${href}/`);
+  switch (page) {
+    case "home":
+      return {
+        title: "Assistant",
+        subtitle: "Ask, scan and triage from one console.",
+        items: [
+          { label: "Operator Overview", href: "#/", active: current === "#/" || current === "" },
+          ...(route.id ? [{ label: "Current chat", href: current, active: true }] : []),
+          { label: "Active scans", href: "#/scans", badge: counts.activeScans, tone: "red" as const },
+          { label: "Open findings", href: "#/findings?state=open", badge: counts.openFindings, tone: counts.critical ? "red" as const : counts.high ? "amber" as const : "neutral" as const },
+          { label: "Pentests", href: "#/pentests" },
+        ],
+      };
+    case "dashboard":
+      return {
+        title: "Dashboard",
+        subtitle: "Security posture at a glance.",
+        items: [
+          { label: "Security overview", href: "#/dashboard", active: path === "#/dashboard" },
+          { label: "Open findings", href: "#/findings?state=open", badge: counts.openFindings, tone: counts.critical ? "red" : "amber" as const },
+          { label: "Running scans", href: "#/scans", badge: counts.activeScans, tone: "red" as const },
+          { label: "Projects", href: "#/projects" },
+        ],
+      };
+    case "scans":
+      return {
+        title: "Scans",
+        subtitle: "Source scans across your projects.",
+        items: [
+          { label: "All scans", href: "#/scans", active: path === "#/scans", badge: counts.activeScans || undefined, tone: "red" as const },
+          { label: "New scan", href: "#/scans/new", active: route.id === "new" },
+          ...(route.id && route.id !== "new" ? [{ label: "Current scan", href: current, active: true }] : []),
+          { label: "Findings", href: "#/findings", badge: counts.openFindings },
+        ],
+      };
+    case "findings": {
+      const openQuery = current === "#/findings?state=open";
+      const severityQuery = (key: string) => withQuery(`#/findings?severity=${key}&state=open`);
+      const plain = path === "#/findings" && !current.includes("severity=") && !openQuery;
+      return {
+        title: "Findings",
+        subtitle: "Open issues from scans and pentests.",
+        items: [
+          { label: "All findings", href: "#/findings", active: plain },
+          { label: "Open", href: "#/findings?state=open", active: openQuery, badge: counts.openFindings },
+          { label: "Critical", href: "#/findings?severity=critical&state=open", active: severityQuery("critical"), badge: counts.critical, tone: "red" },
+          { label: "High", href: "#/findings?severity=high&state=open", active: severityQuery("high"), badge: counts.high, tone: "amber" },
+          { label: "Medium", href: "#/findings?severity=medium&state=open", active: severityQuery("medium"), badge: counts.medium, tone: "amber" },
+          { label: "Low", href: "#/findings?severity=low&state=open", active: severityQuery("low"), badge: counts.low, tone: "neutral" },
+        ],
+      };
+    }
+    case "pentests":
+      return {
+        title: "Pentests",
+        subtitle: "Authorized pentests in the Docker sandbox.",
+        items: [
+          { label: "Engagements", href: "#/pentests", active: path === "#/pentests" },
+          { label: "New pentest", href: "#/pentests/new", active: path === "#/pentests/new" },
+          ...(route.id && route.id !== "new" ? [{ label: "Current engagement", href: `#/pentests/${route.id}`, active: baseActive(`#/pentests/${route.id}`) }] : []),
+        ],
+      };
+    case "projects":
+      return {
+        title: "Projects",
+        subtitle: "Folders RedHarness has scanned.",
+        items: [
+          { label: "All projects", href: "#/projects", active: path === "#/projects" },
+          { label: "Scans", href: "#/scans", badge: counts.activeScans, tone: "red" as const },
+          { label: "Open findings", href: "#/findings?state=open", badge: counts.openFindings, tone: "amber" as const },
+        ],
+      };
+    case "settings":
+      return {
+        title: "Settings",
+        subtitle: "Providers, limits and workspace.",
+        items: SETTINGS_TABS.map(([key, label]) => {
+          const href = key === "provider" ? "#/settings" : `#/settings/${key}`;
+          return { label, href, active: path === href };
+        }),
+      };
+  }
+}
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 /** Red Harness is dark by default. Its own key keeps an earlier saved light choice from hiding that. */
@@ -109,19 +212,6 @@ function useResolvedTheme(choice: ThemeChoice) {
   return choice === "system" ? (systemDark ? "dark" : "light") : choice;
 }
 
-/** Below this width the sidebar is always the 56px rail (company/app v2 shell). */
-const RAIL_QUERY = "(max-width: 760px)";
-function useRailForced() {
-  const [forced, setForced] = useState(() => window.matchMedia(RAIL_QUERY).matches);
-  useEffect(() => {
-    const media = window.matchMedia(RAIL_QUERY);
-    const change = () => setForced(media.matches);
-    media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
-  }, []);
-  return forced;
-}
-
 export function App() {
   const refreshGate = useRequestGate();
   const [route, setRoute] = useState(readRoute);
@@ -130,11 +220,12 @@ export function App() {
   const [pentestFindings, setPentestFindings] = useState<PentestFindingRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
+  const [contextCollapsed, setContextCollapsed] = useState(() => window.matchMedia("(max-width: 900px)").matches);
+  const [activityOpen, setActivityOpen] = useState(false);
   const [findOpen, setFindOpen] = useState(false);
+  const [hash, setHash] = useState(() => window.location.hash);
+  const [settingsView, setSettingsView] = useState<SettingsResponse["settings"]>();
   const openFind = useCallback(() => setFindOpen(true), []);
-  const railForced = useRailForced();
-  const rail = collapsed || railForced;
   // The council can still reject a running scan's candidates; show settled results only.
   const runningIds = useMemo(
     () => new Set(scans.filter((scan) => scan.state === "running").map((scan) => scan.id)),
@@ -165,6 +256,7 @@ export function App() {
         if (controller.signal.aborted) return;
         setSetupDone(!!result.settings.onboarding?.done);
         setEndpoints(result.settings.customEndpoints ?? []);
+        setSettingsView(result.settings);
       })
       // Settings that can't be read must not lock the app behind setup.
       .catch(() => { if (!controller.signal.aborted) setSetupDone(true); });
@@ -235,10 +327,18 @@ export function App() {
     };
   }, [refresh, anyRunning]);
   useEffect(() => {
-    const change = () => setRoute(readRoute());
+    const change = () => { setRoute(readRoute()); setHash(window.location.hash); };
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
+  // Keep the topbar's model / provider health fresh after visiting Settings.
+  useEffect(() => {
+    const controller = new AbortController();
+    void request<SettingsResponse>("/settings", { signal: controller.signal })
+      .then((result) => { if (!controller.signal.aborted) setSettingsView(result.settings); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [route.page]);
   useEffect(() => {
     // ⌘B / Ctrl+B toggles the sidebar, as in company/app.
     const onKeyDown = (event: KeyboardEvent) => {
@@ -249,7 +349,7 @@ export function App() {
         !event.shiftKey
       ) {
         event.preventDefault();
-        setCollapsed((value) => !value);
+        setContextCollapsed((value) => !value);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -263,6 +363,63 @@ export function App() {
       localStorage.setItem(THEME_KEY, theme);
     } catch {}
   }, [theme]);
+
+  // ---- Console chrome data: counts, scope, model health, alerts, context sidebar and activity feed ----
+  const counts: ConsoleCounts = useMemo(() => {
+    const open = allFindings.filter(isOpenFinding);
+    const bySeverity = (severity: string) => open.filter((finding) => finding.severity === severity).length;
+    const critical = bySeverity("critical");
+    const high = bySeverity("high");
+    return {
+      activeScans: scans.filter((scan) => scan.state === "running").length,
+      totalScans: scans.length,
+      openFindings: open.length,
+      critical,
+      high,
+      medium: bySeverity("medium"),
+      low: bySeverity("low"),
+      openCriticalHigh: critical + high,
+    };
+  }, [allFindings, scans]);
+  const scopeTarget: ScopeTarget = useMemo(() => {
+    const latest = [...scans].sort((a, b) => (a.startedAt < b.startedAt ? 1 : a.startedAt > b.startedAt ? -1 : 0))[0];
+    if (!latest) return { label: "No target", scope: "Unrestricted", href: "#/projects", detail: "Run a scan to lock a scope" };
+    return {
+      label: latest.project,
+      scope: "In-Scope Locked",
+      href: `#/scans/${latest.id}`,
+      detail: `${scans.length} scan${scans.length === 1 ? "" : "s"} recorded`,
+    };
+  }, [scans]);
+  const topbarModel: TopbarModel = useMemo(() => {
+    const ref = settingsView?.provider;
+    const status = ref ? settingsView?.providers.find((item) => item.id === ref) : undefined;
+    return {
+      label: ref ? providerLabel(ref, settingsView?.customEndpoints ?? []) : "Provider",
+      model: settingsView?.model,
+      ready: !!status?.ready,
+    };
+  }, [settingsView]);
+  const alerts: TopbarAlert[] = useMemo(() => {
+    const list: TopbarAlert[] = [];
+    if (counts.activeScans > 0) list.push({ id: "active", text: `${counts.activeScans} scan${counts.activeScans === 1 ? "" : "s"} running now`, href: "#/scans", tone: "red" });
+    if (counts.critical > 0) list.push({ id: "critical", text: `${counts.critical} critical finding${counts.critical === 1 ? "" : "s"} open`, href: "#/findings?severity=critical&state=open", tone: "red" });
+    if (counts.high > 0) list.push({ id: "high", text: `${counts.high} high finding${counts.high === 1 ? "" : "s"} open`, href: "#/findings?severity=high&state=open", tone: "amber" });
+    if (settingsView && settingsView.model && !topbarModel.ready) list.push({ id: "model", text: "Default provider is not connected", href: "#/settings", tone: "amber" });
+    if (!counts.totalScans && !loading) list.push({ id: "empty", text: "No scans yet — launch a quick recon", href: "#/scans/new", tone: "neutral" });
+    return list;
+  }, [counts, settingsView, topbarModel, loading]);
+  const crumbs = useMemo(() => {
+    const parts = ["Workspace", PAGE_LABELS[route.page]];
+    if (route.page === "home" && route.id) parts.push("Chat");
+    if (route.page === "scans" && route.id) parts.push(route.id === "new" ? "New scan" : "Scan detail");
+    if (route.page === "pentests" && route.id) parts.push(route.id === "new" ? "New pentest" : route.more.length ? "Run detail" : "Engagement");
+    if (route.page === "settings" && route.id) parts.push(SETTINGS_TABS.find(([key]) => key === route.id)?.[1] ?? "Settings");
+    return parts;
+  }, [route]);
+  const context = contextFor(route.page, route, counts, hash);
+  const activityFeed = useMemo(() => buildActivityFeed(scans), [scans]);
+
   // An unknown hash route gets the full-page 404, matching the app.
   if (route.notFound) return <NotFoundPage />;
   const showSetup = setupPreview || (setupDone === false && !loading && !scans.length);
@@ -286,7 +443,7 @@ export function App() {
   }
   return (
     <EndpointsProvider value={endpoints}>
-    <div className={`app-shell ${rail ? "sidebar-collapsed" : ""}`}>
+    <div className={`app-shell console-shell${contextCollapsed ? " context-collapsed" : ""}${activityOpen ? " activity-open" : ""}`}>
       <GlobalShortcuts onFind={openFind} />
       <FindPalette open={findOpen} onOpenChange={setFindOpen} scans={scans} findings={settledFindings} theme={theme} onTheme={setTheme} />
       <a
@@ -299,119 +456,90 @@ export function App() {
       >
         Skip to content
       </a>
-      <aside className="sidebar" aria-label="Sidebar">
-        <div className="sidebar-header">
-          <a href="#/" className="brand" aria-label="RedHarness home">
-            <RedHarnessLogo size={15} />
-            <span className="brand-name">RedHarness</span>
-          </a>
-          {!railForced && (
-            <Button
-              className="icon-button collapse-toggle"
-              onClick={() => setCollapsed(!collapsed)}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              aria-expanded={!collapsed}
-              title={`${collapsed ? "Expand" : "Collapse"} sidebar (⌘B)`}
-            >
-              {collapsed ? (
-                <PanelLeftOpen size={16} />
-              ) : (
-                <PanelLeftClose size={16} />
-              )}
-            </Button>
-          )}
-        </div>
-        <div className="sidebar-find">
-          <button
-            type="button"
-            className="find-button"
-            onClick={openFind}
-            aria-label="Find"
-            aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
-            title={rail ? `Find (${MOD}K)` : undefined}
-          >
-            <Search size={16} />
-            <span>Find</span>
-            <kbd>{MOD} K</kbd>
-          </button>
-        </div>
-        <nav aria-label="Main navigation">
-          {NAV_ITEMS.map(({ page, label, Icon }) => (
-            <a
-              key={page}
-              href={routeHash(page)}
-              aria-label={label}
-              title={rail ? label : undefined}
-              aria-current={route.page === page ? "page" : undefined}
-            >
-              <Icon size={16} />
-              <span>{label}</span>
-              {NAV_SHORTCUT_LETTERS[page] && <ShortcutHint keys={["G", NAV_SHORTCUT_LETTERS[page]!]} />}
-            </a>
-          ))}
-        </nav>
-        <div className="sidebar-footer">
-          <SidebarLinks
-            rail={rail}
-            theme={theme}
-            onThemeChange={setTheme}
-          />
-        </div>
-      </aside>
+      <ConsoleRail
+        page={route.page}
+        counts={counts}
+        contextCollapsed={contextCollapsed}
+        onToggleContext={() => setContextCollapsed((value) => !value)}
+        onFind={openFind}
+      />
+      <ContextSidebar
+        title={context.title}
+        subtitle={context.subtitle}
+        items={context.items}
+        counts={counts}
+        onFind={openFind}
+        theme={theme}
+        onThemeChange={setTheme}
+      />
       <div className="main-frame">
-      <main id="main-content" className="main" tabIndex={-1}>
-        <ErrorBanner message={error} />
-        <ErrorBoundary resetKey={`${route.page}/${route.id ?? ""}/${route.sub ?? ""}`} where="this page">
-          {route.page === "home" && (
-            <HomePage scans={scans} findings={allFindings} chatId={route.id} loading={loading} refresh={refresh} />
-          )}
-          {route.page === "dashboard" && (
-            <DashboardPage
-              scans={scans}
-              findings={settledFindings}
-              loading={loading}
-              refresh={refresh}
-            />
-          )}
-          {route.page === "scans" && route.id === "new" && (
-            <NewScanPage
-              scans={scans}
-              onCancel={() => navigate("scans")}
-              // The list is refreshed first, so the new scan's page has it to show.
-              onStarted={(scan) => {
-                // Show the scan from what the server just returned: a refresh can be superseded or fail.
-                setScans(current => current.some(item => item.id === scan.id) ? current : [scan, ...current]);
-                replaceRoute(routeHash("scans", scan.id));
-                void refresh();
-              }}
-            />
-          )}
-          {route.page === "scans" && route.id !== "new" && (
-            <ScansPage
-              scans={scans}
-              loading={loading}
-              selectedId={route.id}
-              findingId={route.sub}
-              refresh={refresh}
-            />
-          )}
-          {route.page === "findings" && (
-            <FindingsPage
-              findings={allFindings}
-              loading={loading}
-              selectedId={route.id}
-              refresh={refresh}
-            />
-          )}
-          {route.page === "pentests" && (
-            <PentestsPage id={route.id} sub={route.sub} extra={route.extra} more={route.more} refreshFindings={refresh} projects={pentestProjects} />
-          )}
-          {route.page === "projects" && (
-            <ProjectsPage scans={scans} findings={settledFindings} loading={loading} refresh={refresh} />
-          )}
-          {route.page === "settings" && <SettingsPage tab={route.id} onEndpointsChange={setEndpoints} />}
-        </ErrorBoundary>
-      </main>
+        <main id="main-content" className="main" tabIndex={-1}>
+          <Topbar
+            crumbs={crumbs}
+            target={scopeTarget}
+            model={topbarModel}
+            alerts={alerts}
+            activityOpen={activityOpen}
+            onToggleActivity={() => setActivityOpen((value) => !value)}
+          />
+          <ErrorBanner message={error} />
+          <ErrorBoundary resetKey={`${route.page}/${route.id ?? ""}/${route.sub ?? ""}`} where="this page">
+            {route.page === "home" && (
+              <HomePage scans={scans} findings={allFindings} chatId={route.id} loading={loading} refresh={refresh} />
+            )}
+            {route.page === "dashboard" && (
+              <DashboardPage
+                scans={scans}
+                findings={settledFindings}
+                loading={loading}
+                refresh={refresh}
+              />
+            )}
+            {route.page === "scans" && route.id === "new" && (
+              <NewScanPage
+                scans={scans}
+                onCancel={() => navigate("scans")}
+                // The list is refreshed first, so the new scan's page has it to show.
+                onStarted={(scan) => {
+                  // Show the scan from what the server just returned: a refresh can be superseded or fail.
+                  setScans(current => current.some(item => item.id === scan.id) ? current : [scan, ...current]);
+                  replaceRoute(routeHash("scans", scan.id));
+                  void refresh();
+                }}
+              />
+            )}
+            {route.page === "scans" && route.id !== "new" && (
+              <ScansPage
+                scans={scans}
+                loading={loading}
+                selectedId={route.id}
+                findingId={route.sub}
+                refresh={refresh}
+              />
+            )}
+            {route.page === "findings" && (
+              <FindingsPage
+                findings={allFindings}
+                loading={loading}
+                selectedId={route.id}
+                refresh={refresh}
+              />
+            )}
+            {route.page === "pentests" && (
+              <PentestsPage id={route.id} sub={route.sub} extra={route.extra} more={route.more} refreshFindings={refresh} projects={pentestProjects} />
+            )}
+            {route.page === "projects" && (
+              <ProjectsPage scans={scans} findings={settledFindings} loading={loading} refresh={refresh} />
+            )}
+            {route.page === "settings" && <SettingsPage tab={route.id} onEndpointsChange={setEndpoints} />}
+          </ErrorBoundary>
+        </main>
+        <ActivityDrawer
+          open={activityOpen}
+          onClose={() => setActivityOpen(false)}
+          entries={activityFeed}
+          running={counts.activeScans > 0}
+        />
       </div>
     </div>
     </EndpointsProvider>

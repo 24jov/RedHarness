@@ -11,26 +11,40 @@ import { ChatMarkdown, type ChatLinks } from "../components/ChatMarkdown";
 import { ModelPicker, type ModelGroup } from "../components/ModelPicker";
 import { EntitySheet, type SheetEntry } from "../components/EntitySheet";
 import type { InboxFinding } from "../components/FindingsInbox";
-import { ArrowUp, ArrowUpRight, ChevronRight, Clock, Compose, File, GitHub, Plug, Square, Trash, X } from "../components/nucleo-icons";
-import { GroundMark, relative, Spinner } from "../components/ui";
+import { ArrowUp, ArrowUpRight, ChevronRight, Clock, Compose, GitHub, Plug, Square, Trash, X } from "../components/nucleo-icons";
+import { relative, Spinner } from "../components/ui";
 import { ProviderIcon } from "../components/provider-icons";
 import { projectOptions } from "../project-options";
 import { currentQuery, useUrlState } from "../url-state";
+import { HomeOverview } from "./HomeOverview";
 import "./home.css";
+import "./overview.css";
 
-const SUGGESTIONS = [
-  "Summarize my security posture",
-  "What are my critical findings right now?",
-  "What should I fix first, and why?",
-  "Check if I'm ready to run a pentest",
-];
-/** A new install has nothing scanned yet: offer to get started. */
-const FIRST_SUGGESTIONS = [
-  "What can you do?",
-  "Find a project on this machine and scan it",
-  "Set up a pentest of my local app",
-  "Check if I'm ready to run a pentest",
-];
+/** Compact quick actions above the docked composer; each one sends its prompt through the normal ask flow. */
+const QUICK_ACTIONS = [
+  { label: "Scan local project", prompt: "Scan a local project on this machine for security issues." },
+  { label: "Check pentest readiness", prompt: "Check if I'm ready to run a pentest." },
+  { label: "Triage latest findings", prompt: "Triage my latest findings and tell me what to fix first." },
+  { label: "Explain critical PoC", prompt: "Explain the proof of concept for my most critical finding." },
+] as const;
+
+/** Composer mode chip. UI context only: it changes the placeholder, never the API request. */
+const CHAT_MODES = [
+  { value: "recon", label: "Recon", placeholder: "Describe the target or scope for recon…" },
+  { value: "audit", label: "Audit", placeholder: "Ask RedHarness, or tell it what to do" },
+  { value: "poc", label: "PoC Lint", placeholder: "Review a proof of concept or ask about finding evidence…" },
+  { value: "pentest", label: "Pentest", placeholder: "Plan a pentest or check readiness…" },
+] as const;
+type ChatMode = (typeof CHAT_MODES)[number]["value"];
+const MODE_KEY = "redharness-chat-mode";
+function readMode(): ChatMode {
+  try {
+    const saved = localStorage.getItem(MODE_KEY);
+    return CHAT_MODES.some((item) => item.value === saved) ? (saved as ChatMode) : "audit";
+  } catch {
+    return "audit";
+  }
+}
 
 /** The model picked per provider, remembered in this browser. */
 const MODELS_KEY = "redharness-chat-models";
@@ -63,6 +77,12 @@ export function HomePage({ scans, findings, chatId, loading, refresh }: { scans:
   const [pentests, setPentests] = useState<ChatLinks["pentests"]>([]);
   const [sheet, setSheet] = useState<SheetEntry[]>([]);
   const [deciding, setDeciding] = useState<string>();
+  const [mode, setMode] = useState<ChatMode>(readMode);
+  function chooseMode(value: string) {
+    if (!CHAT_MODES.some((item) => item.value === value)) return;
+    setMode(value as ChatMode);
+    try { localStorage.setItem(MODE_KEY, value); } catch {}
+  }
 
   const loadPentests = useCallback(() => {
     void request<PentestsResponse>("/pentests").then((result) => setPentests(result.pentests)).catch(() => {});
@@ -238,6 +258,8 @@ export function HomePage({ scans, findings, chatId, loading, refresh }: { scans:
       onProjectChange={setProject}
       provider={provider}
       picker={provider ? <ModelPicker groups={groups} provider={provider} model={model} onChange={chooseModel} /> : undefined}
+      mode={mode}
+      onModeChange={chooseMode}
     />
   );
   const sideSheet = (
@@ -280,18 +302,25 @@ export function HomePage({ scans, findings, chatId, loading, refresh }: { scans:
 
 
   return (
-    <section className="page home-page">
-      <div className="home-brand" aria-label="RedHarness">
-        <GroundMark size={16} />
-        <span>RedHarness</span>
+    <section className="page home-page home-operator">
+      <div className="ov-scroll">
+        <header className="ov-head">
+          <div>
+            <h1>Operator Overview</h1>
+            <p>Live posture across targets, scans and findings. Ask the Assistant below or launch a run.</p>
+          </div>
+          <div className="actions">{history}</div>
+        </header>
+        <HomeOverview
+          scans={scans}
+          findings={findings}
+          projects={projects}
+          project={root}
+          onProjectChange={setProject}
+          loading={loading}
+        />
       </div>
-      <div className="home-history">{history}</div>
-      <div className="home-center">
-        <div className="home-heading">
-          <h1>What should we secure today?</h1>
-          <p>Ask about your projects, or tell RedHarness to scan code or pentest an app.</p>
-        </div>
-        {composer("home")}
+      <div className="home-dock">
         {error && <p className="home-error" role="alert">{error}</p>}
         {settings && !ready.length && (
           <p className="home-note">
@@ -299,15 +328,17 @@ export function HomePage({ scans, findings, chatId, loading, refresh }: { scans:
           </p>
         )}
         {!loading && (
-          <div className="home-suggestions" aria-label="Suggested questions">
-            {(scans.length ? SUGGESTIONS : FIRST_SUGGESTIONS).map((suggestion) => (
-              <button key={suggestion} type="button" disabled={sending || !provider} onClick={() => void ask(suggestion)}>
-                {suggestion}
+          <div className="home-quick-actions" aria-label="Quick actions">
+            {QUICK_ACTIONS.map((action) => (
+              <button key={action.label} type="button" disabled={sending || !provider} onClick={() => void ask(action.prompt)}>
+                {action.label}
               </button>
             ))}
           </div>
         )}
+        {composer("home")}
       </div>
+      {sideSheet}
     </section>
   );
 }
@@ -359,9 +390,9 @@ function formatDuration(seconds: number): string {
   return s ? `${m}m ${s}s` : `${m}m`;
 }
 
-/** company/app Home work log: "Working for 12s · 3 steps", expandable to the steps. */
+/** Inline execution cards: elapsed time, collapsible steps with exit badges, Copy and View output. */
 function WorkLog({ steps, live, startedAt, finishedAt }: { steps: string[]; live: boolean; startedAt: string; finishedAt?: string }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(live);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!live) return;
@@ -372,6 +403,7 @@ function WorkLog({ steps, live, startedAt, finishedAt }: { steps: string[]; live
   const end = live ? now : finishedAt ? new Date(finishedAt).getTime() : NaN;
   const seconds = Math.max(0, Math.round((end - new Date(startedAt).getTime()) / 1000));
   const known = Number.isFinite(seconds);
+  const failed = steps.some((step) => step.startsWith("Couldn't"));
   const label = live
     ? known && seconds > 0 ? `Working for ${formatDuration(seconds)}` : "Working"
     : known ? `Worked for ${formatDuration(seconds)}` : "Worked";
@@ -380,18 +412,51 @@ function WorkLog({ steps, live, startedAt, finishedAt }: { steps: string[]; live
       <button type="button" className="work-log-toggle" aria-expanded={open} disabled={!steps.length} onClick={() => setOpen(!open)}>
         {live ? <Spinner size={12} /> : <ChevronRight size={12} className="work-log-chevron" />}
         <span className="work-log-label">{label}</span>
-        {steps.length > 0 && <span className="work-log-count">· {steps.length === 1 ? "1 step" : `${steps.length} steps`}</span>}
+        {known && <span className="work-log-elapsed">{formatDuration(seconds)}</span>}
+        {steps.length > 0 && <span className="work-log-count">{steps.length === 1 ? "1 step" : `${steps.length} steps`}</span>}
+        <span className="work-log-state" data-live={live ? "true" : "false"} data-failed={failed ? "true" : "false"}>
+          {live ? "running" : failed ? "failed" : "complete"}
+        </span>
       </button>
-      {open && steps.map((step, index) => (
-        <div key={index} className="work-log-step" data-tone={step.startsWith("Couldn't") ? "error" : undefined}>
-          {step.startsWith("Couldn't") ? <X size={13} /> : <File size={13} />}
-          <span>{step}</span>
+      {open && steps.length > 0 && (
+        <div className="work-log-panel">
+          {steps.map((step, index) => <ExecCard key={index} step={step} index={index} />)}
         </div>
-      ))}
+      )}
     </div>
   );
 }
 
+/** One step as an inline execution card: command preview, exit badge, elapsed time, Copy and View output. */
+function ExecCard({ step, index }: { step: string; index: number }) {
+  const [outputOpen, setOutputOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const failed = step.startsWith("Couldn't");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(step);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1200);
+    } catch { /* clipboard may be unavailable */ }
+  }
+  return (
+    <div className="exec-card" data-failed={failed ? "true" : "false"}>
+      <div className="exec-row">
+        <span className="exec-dot" aria-hidden="true" />
+        <code className="exec-cmd" title={step}>{step}</code>
+        <span className="exec-exit" data-ok={failed ? "false" : "true"}>{failed ? "exit 1" : "exit 0"}</span>
+        <button type="button" className="exec-action" onClick={() => void copy()}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className="exec-action" aria-expanded={outputOpen} onClick={() => setOutputOpen((value) => !value)}>
+          {outputOpen ? "Hide output" : "View output"}
+        </button>
+      </div>
+      {outputOpen && <pre className="exec-output">{`[step ${index + 1}] ${step}`}</pre>}
+    </div>
+  );
+}
+
+
+/** A risky action the assistant prepared: it runs only when the person clicks Run. */
 
 /** A risky action the assistant prepared: it runs only when the person clicks Run. */
 function ActionCard({ action, busy, blocked, onDecide }: { action: ChatAction; busy: boolean; blocked: boolean; onDecide: (action: ChatAction, decision: "run" | "cancel") => void }) {
@@ -435,7 +500,7 @@ const MAX_HEIGHT = 200;
 
 function Composer({
   inputRef, variant, value, onChange, onSubmit, onStop, busy, sending,
-  projects, project, onProjectChange, provider, picker,
+  projects, project, onProjectChange, provider, picker, mode, onModeChange,
 }: {
   inputRef: RefObject<HTMLTextAreaElement | null>;
   variant: "home" | "chat";
@@ -451,6 +516,9 @@ function Composer({
   provider?: ProviderRef;
   /** The provider and model dropdown; absent when no provider is ready. */
   picker?: ReactNode;
+  /** Composer mode chip (Recon, Audit, PoC Lint, Pentest); UI context only. */
+  mode: ChatMode;
+  onModeChange: (value: string) => void;
 }) {
   useLayoutEffect(() => {
     const el = inputRef.current;
@@ -476,7 +544,7 @@ function Composer({
           rows={1}
           value={value}
           aria-label="Ask RedHarness"
-          placeholder={variant === "home" ? "Ask RedHarness, or tell it what to do" : "Ask a follow-up"}
+          placeholder={variant === "home" ? (CHAT_MODES.find((item) => item.value === mode)?.placeholder ?? "Ask RedHarness, or tell it what to do") : "Ask a follow-up"}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Escape" && busy) { event.preventDefault(); onStop(); return; }
@@ -495,6 +563,13 @@ function Composer({
           value={project}
           onValueChange={onProjectChange}
           options={[{ value: "all", label: "All projects", icon: <GitHub size={14} /> }, ...projects.map((option) => ({ ...option, icon: <GitHub size={14} /> }))]}
+        />
+        <Select
+          className="composer-pill composer-mode"
+          aria-label="Mode"
+          value={mode}
+          onValueChange={onModeChange}
+          options={CHAT_MODES.map(({ value, label }) => ({ value, label }))}
         />
         <span className="composer-spacer" data-composer-pad="" />
         {picker ?? (

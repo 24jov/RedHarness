@@ -65,6 +65,12 @@ A pentest may name a second, independent validator model (`validation_model` in 
 - **Record:** each checked entry carries `disprover: {verdict, reason, evidence}`; the report carries `disprover: {checked, upheld, disproved, inconclusive}`; events emit `disprover` (`verdict`, `title`); transcript lines are `disprover_command`, `disprover_verdict`, `disprover_error` (the TS `buildTrace` maps them into the validation stage, with agent labels "disprover" in service mode). `report.md` lists disproved findings under "Disproved by the adversarial check" with evidence.
 - **Tests:** `engine/tests/test_disprove.py` (parse/flag, cross-model routing & usage, fail-open unreadable check, workers path with proof skipping) and the schema/launch cases in `tests/cross-model.test.ts` and `tests/harnesses/pentest/pentests.test.ts`.
 
+## Console shell (dashboard chrome)
+
+`web/src/components/ConsoleChrome.tsx` holds the dual-rail navigation (56px icon rail + collapsible 232px context sidebar with live count badges and Ctrl+K quick find), the top breadcrumb/utility bar (scope lock, model endpoint health, notifications, activity toggle, settings) and the right-side activity/log drawer (fed by `buildActivityFeed(scans)` from real scan events). `web/src/App.tsx` wires them to routes, counts and scan events; routes, API calls and workspace storage are unchanged.
+
+The Home view (`pages/HomePage.tsx`) renders the **Operator Overview** (`pages/HomeOverview.tsx` + `pages/overview.css`: target/scope card, semicircular progress & risk gauges, severity/category distribution, 60-minute activity chart from scan events, recent runs table + agent queue) above the docked command composer (quick action chips, project select, mode chip Recon/Audit/PoC Lint/Pentest, model picker, send). Assistant answers render inline execution cards (`ExecCard`) with copy/view-output actions. Keep the existing routes, providers, API calls and local storage keys intact when restyling. Theme tokens live in `web/src/styles.css`: `--bg #0b0c0e`, `--rail-bg #111214`, `--surface #141619`, `--surface-2 #1b1e23`, hairline `--line rgba(255,255,255,.07)` / hover `.14`, crimson `--accent-red*`, `--amber #f59e0b`, `--emerald #10b981`, and `--font-mono` (tabular numerals) for IDs, counts, timestamps and code.
+
 ## CLI and UI contract
 
 - `redharness` opens the local dashboard, starting it in the background when needed.
